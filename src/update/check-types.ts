@@ -7,5 +7,6 @@ export interface UpdateCheckDeps {
   latestVersion: (tag: Channel) => string | null;
   /** True when this process runs from a release directory deployed by an external updater. */
   managedReleaseDirectory?: () => boolean;
+  sourceDashboardUpdatesEnabled?: () => boolean;
   miseUpdateCommand?: (ownership: InstallOwnership) => string | null;
 }

@@ -1460,6 +1460,7 @@
           "src/update/guarded-tray-ops.ts",
         "src/update/job-pinned-start.ts",
         "src/update/job-supervised-restart.ts",
+        "src/update/source-dashboard-update.ts",
         "src/update/job.ts"
       ]
     },

@@ -3,6 +3,7 @@ import { currentVersion, defaultUpdateTag, detectInstall, detectInstallOwnership
 import { isSourceBuildVersion, readVersionCache, REFRESH_INTERVAL_MS, writeFreshVersionCache } from "./notify";
 import { latestVersionAsync } from "./async-check";
 import { managedReleaseDirectory } from "./managed-release";
+import { sourceDashboardUpdatesEnabled } from "./source-dashboard-update";
 
 export const STALENESS_TICK_MS = 60 * 60 * 1000;
 export const RETRY_BASE_MS = 60_000;
@@ -15,6 +16,7 @@ export interface RefreshDeps {
   install: () => Installer;
   ownership: typeof detectInstallOwnership;
   managedReleaseDirectory: () => boolean;
+  sourceDashboardUpdatesEnabled?: () => boolean;
   guidance: typeof miseUpdateCommand;
   read: typeof readVersionCache;
   write: typeof writeFreshVersionCache;
@@ -30,6 +32,7 @@ const defaults: RefreshDeps = {
   install: detectInstall,
   ownership: detectInstallOwnership,
   managedReleaseDirectory,
+  sourceDashboardUpdatesEnabled,
   guidance: miseUpdateCommand,
   read: readVersionCache,
   write: writeFreshVersionCache,
@@ -56,7 +59,8 @@ export function createRefreshScheduler(deps: RefreshDeps = defaults) {
     const version = deps.current();
     const installer = deps.install();
     return !deps.disabled() && version !== "?" && !isSourceBuildVersion(version)
-      && installer !== "source" && installer !== "standalone" && installer !== "mise";
+      && (installer !== "source" || (!deps.managedReleaseDirectory() && deps.sourceDashboardUpdatesEnabled?.()))
+      && installer !== "standalone" && installer !== "mise";
   };
   const channel = () => defaultUpdateTag(deps.current());
   const stale = (tag: Channel) => {
@@ -105,7 +109,8 @@ export function createRefreshScheduler(deps: RefreshDeps = defaults) {
   const tick = async () => {
     if (!running || !eligible()) return;
     const tag = channel();
-    if (stale(tag) && deps.now() >= retryAt) await lookup(tag, deps.install(), true);
+    const installer = deps.install();
+    if (stale(tag) && deps.now() >= retryAt) await lookup(tag, installer === "source" ? "npm" : installer, true);
     schedule(retryAt > deps.now() ? Math.min(STALENESS_TICK_MS, retryAt - deps.now()) : STALENESS_TICK_MS);
   };
   return {
@@ -128,7 +133,8 @@ export function createRefreshScheduler(deps: RefreshDeps = defaults) {
       const ownership = deps.ownership();
       const installer = ownership.installer;
       const managedRelease = installer === "source" && deps.managedReleaseDirectory();
-      const latest = managedRelease
+      const sourceUpdate = installer === "source" && !managedRelease && deps.sourceDashboardUpdatesEnabled?.() === true;
+      const latest = managedRelease || sourceUpdate
         ? await lookup(tag, "npm", false)
         : installer === "source" || installer === "standalone" || installer === "mise"
           ? null
@@ -138,6 +144,7 @@ export function createRefreshScheduler(deps: RefreshDeps = defaults) {
         detectInstall: () => installer,
         detectInstallOwnership: () => ownership,
         managedReleaseDirectory: () => managedRelease,
+        sourceDashboardUpdatesEnabled: () => sourceUpdate,
         miseUpdateCommand: deps.guidance,
         latestVersion: () => latest,
       });

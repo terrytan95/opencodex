@@ -416,6 +416,14 @@ they have been synchronized. See
 
 In **Connect → API Keys**, every row of the key table has its own delete button, which asks for confirmation in place. Clicking a key can show its full value with a **Copy** button only from an independently authorized session.
 
+### Updating an OpenCodex source checkout from the dashboard
+
+On macOS, a source checkout running as its own launchd service can opt in with
+`git config --local opencodex.dashboardUpdate true`. Open the OpenCodex update dialog and select
+**Update** when a newer release is available. The dashboard merges the upstream release into the
+local branch, builds it before installation, and restarts the proxy if requested. Commit or stash
+local changes first. If a merge conflict or build failure occurs, the current checkout stays in use.
+
 ### Applying a Codex CLI update from the dashboard
 
 **Codex → Codex CLI** checks and updates the Codex CLI installation OpenCodex uses, separately from OpenCodex's own updates; it never touches the Codex desktop app. **Check for update** is read-only: it shows who installed the CLI, whether OpenCodex manages it, the installed and available versions, running Codex sessions, and why an update is refused (for example a version-manager install, an active session, or already current). An update is offered only for an applicable plan, and **Update Codex CLI** stays disabled until you tick the confirmation that only this installation changes. The dashboard applies exactly the plan on screen, then follows the job to its result (updated, not updated, refused, or unclear). An unclear result is never retried or rolled back; check the installation yourself. Running **Check for update** again discards the previous plan and confirmation. A dashboard connected to a Remote Hub shows a notice instead, because the update must run on the computer that owns the installation.

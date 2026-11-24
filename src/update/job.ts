@@ -43,6 +43,7 @@ import {
 } from "./index";
 import type { UpdateCheckDeps } from "./check-types";
 import { managedReleaseDirectory } from "./managed-release";
+import { runSourceDashboardUpdate, sourceDashboardUpdatesEnabled } from "./source-dashboard-update";
 export type { UpdateCheckDeps } from "./check-types";
 import type { PnpmGlobalOwner } from "./pnpm-global-install.mjs";
 import { isNewer } from "./notify";
@@ -138,6 +139,7 @@ const defaultCheckDeps: UpdateCheckDeps = {
   detectInstallOwnership,
   latestVersion,
   managedReleaseDirectory,
+  sourceDashboardUpdatesEnabled,
   miseUpdateCommand,
 };
 
@@ -473,10 +475,12 @@ export function checkForUpdate(
   const installer = ownership?.installer ?? deps.detectInstall();
   const channel = requestedChannel ?? normalizeUpdateChannel(null, current);
   const managedRelease = installer === "source" && deps.managedReleaseDirectory?.() === true;
-  const latest = (installer === "source" && !managedRelease) || installer === "standalone" ? null : deps.latestVersion(channel);
+  const sourceUpdate = installer === "source" && !managedRelease && deps.sourceDashboardUpdatesEnabled?.() === true;
+  const manualSource = installer === "source" && !sourceUpdate && !managedRelease;
+  const latest = manualSource || installer === "standalone" ? null : deps.latestVersion(channel);
   const updateAvailable = !!latest && isNewer(latest, current, channel);
   let reason: string | undefined;
-  let command = installer === "standalone" ? STANDALONE_UPDATE_HINT : managedRelease ? "" : installer === "source"
+  const command = installer === "standalone" ? STANDALONE_UPDATE_HINT : managedRelease || sourceUpdate ? "" : manualSource
     ? manualSourceCommand()
     : installer === "mise"
       ? (ownership && deps.miseUpdateCommand?.(ownership)) ?? ""
@@ -484,7 +488,7 @@ export function checkForUpdate(
 
   if (managedRelease) {
     reason = latest ? "managed_release" : "latest_unavailable";
-  } else if (installer === "source" || installer === "standalone") {
+  } else if (manualSource || installer === "standalone") {
     reason = installer === "source" ? "source_checkout" : "standalone_install";
   } else if (installer === "mise") {
     reason = command ? "externally_managed" : "external_ownership_invalid";
@@ -500,7 +504,7 @@ export function checkForUpdate(
     channel,
     installer,
     updateAvailable,
-    canUpdate: installer !== "source" && installer !== "standalone" && installer !== "mise" && updateAvailable,
+    canUpdate: !manualSource && !managedRelease && installer !== "standalone" && installer !== "mise" && updateAvailable,
     command,
     releaseNotesUrl: RELEASE_NOTES_URL,
     ...(reason ? { reason } : {}),
@@ -693,20 +697,7 @@ export function startUpdateJob(
   return startedJob;
 }
 
-/**
- * Run an update step and record WHAT HAPPENED, not what the tool printed.
- *
- * Raw installer output used to be persisted verbatim, which put local paths and account names
- * into a stored file. Six rounds of trying to sanitize it after the fact each produced a new
- * leak — a wrap inside the keyword, a wrap inside the account name, an indented continuation,
- * three consecutive wraps, an empty continuation line. Every fix was an attempt to reconstruct
- * arbitrary multi-line text well enough to match it, and that is not a problem a redactor can
- * win: the leak surface is whatever npm decides to print.
- *
- * So the raw stream is no longer persisted at all. The job keeps the command, its exit status,
- * and a bounded, structured summary — enough to tell a user which step failed and how, with no
- * free-form vendor text passing through the boundary. Detailed output stays ephemeral.
- */
+/** Store a step summary without retaining installer output that may contain local paths. */
 function runLoggedCommand(
   job: UpdateJobState,
   bin: string,
@@ -1800,7 +1791,9 @@ export async function runGuiUpdateWorker(
   io: GuiUpdateWorkerIo = {},
 ): Promise<void> {
   let job = readUpdateJob(jobId);
-  const check = (io.checkForUpdateFn ?? checkForUpdate)(channel);
+  const sourceVersion = job?.installer === "source" ? job.latestVersion : undefined;
+  const check = io.checkForUpdateFn?.(channel) ?? checkForUpdate(channel, sourceVersion === undefined
+    ? defaultCheckDeps : { ...defaultCheckDeps, latestVersion: () => sourceVersion });
   const now = new Date().toISOString();
   // Capture the live listen target BEFORE the update command runs: the stop-first update
   // flow clears pid/runtime state, so this is the last moment the real port is knowable.
@@ -1848,6 +1841,14 @@ export async function runGuiUpdateWorker(
   try {
     if (!check.canUpdate) {
       throw new Error(check.reason ?? "No update is available");
+    }
+    if (check.installer === "source") {
+      const result = await runSourceDashboardUpdate(check, captured, restart, (message, status) => {
+        job = updateJob(job!, status ? { status } : {}, message);
+      });
+      if (!result.ok) updateJob(job, { status: "failed", error: result.message, restarted: false });
+      else writeJob(prepareUpdateJob(job, { status: "succeeded", restarted: restart }, result.message), result.authorize);
+      return;
     }
 
     if (check.installer === "pnpm") {
