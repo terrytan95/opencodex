@@ -13,6 +13,7 @@ const units: Record<LabLocale, readonly [string, string, string, string]> = {
   "tr": [" gün", " saat", " dk", " sn"],
   "vi": ["ng", "g", "p", "g"],
   "pt": ["d", "h", "m", "s"],
+  "es": ["d", "h", "m", "s"],
 };
 
 export function uptimeCopy(locale: LabLocale) {

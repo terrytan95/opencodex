@@ -301,3 +301,28 @@ test("a failed language download keeps the current language and can be retried",
     expect(localStorage.getItem("ocx-lang")).toBe("fr");
   } finally { loader.mockRestore(); cached.mockRestore(); }
 });
+
+describe("Spanish language switch on the real GUI surface", () => {
+  test("updates the mounted surface, persists across remount, and switches back", async () => {
+    await mountSurface();
+    expect(navLabels()).toContain("Dashboard");
+    await choose(["Español"]);
+    expect(navLabels()).toEqual([
+      "Panel", "Enrutamiento", "Codex", "Proveedores", "Modelos", "Subagentes",
+      "Uso y registros", "Enlace remoto",
+    ]);
+    expect(localStorage.getItem("ocx-lang")).toBe("es");
+    expect(testWindow.document.documentElement.lang).toBe("es");
+
+    await act(async () => mountedRoot?.unmount());
+    mountedRoot = null;
+    await mountSurface();
+    expect(navLabels()).toContain("Proveedores");
+    expect(testWindow.document.documentElement.lang).toBe("es");
+
+    await choose(["English"]);
+    expect(navLabels()).toContain("Providers");
+    expect(localStorage.getItem("ocx-lang")).toBe("en");
+    expect(testWindow.document.documentElement.lang).toBe("en");
+  });
+});

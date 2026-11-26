@@ -9,6 +9,7 @@ export type { TKey };
 export const LOCALE_NAMES: Record<Locale, string> = {
   en: "English", de: "Deutsch", fr: "Français", ko: "한국어", zh: "中文",
   "zh-TW": "繁體中文", ru: "Русский", ja: "日本語", tr: "Türkçe", vi: "Tiếng Việt", pt: "Português",
+  es: "Español",
 };
 
 const english: Catalog = { ...en, ...LAB_CATALOG_OVERRIDES.en };
@@ -25,6 +26,7 @@ const loaders: Record<Exclude<Locale, "en">, () => Promise<Catalog>> = {
   tr: () => import("./tr").then(m => m.tr),
   vi: () => import("./vi").then(m => m.vi),
   pt: () => import("./pt").then(m => m.pt),
+  es: () => import("./es").then(m => m.es),
 };
 
 export function loadedCatalog(locale: Locale): Catalog | undefined {
