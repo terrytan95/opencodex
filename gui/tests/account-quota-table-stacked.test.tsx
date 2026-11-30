@@ -10,7 +10,7 @@ import type { Root } from "react-dom/client";
 import { AccountQuotaTable } from "../src/components/provider-workspace/AccountQuotaTable";
 import { QUOTA_WARN_THRESHOLD } from "../src/components/QuotaBars";
 import { LanguageProvider } from "../src/i18n/provider";
-import { DICTS } from "../src/i18n/shared";
+import { DICTS } from "./helpers/i18n-catalogs";
 
 const en = DICTS.en;
 const HOUR = 3_600_000;
