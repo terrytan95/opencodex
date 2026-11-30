@@ -52,13 +52,9 @@ import {
   toolLoopPinnedPick,
 } from "./combo-tool-loop-pin";
 import {
-  sessionLaneIdFromRequest,
-  conversationIdFromResponsesRequest,
-  assignNativeLogConversationId,
-  fillHermesLogConversationFallback,
-  nativeLogConversationIdFromHeaders,
-  sessionIdHeaderFromRequest,
-  reasoningReplayConversationIdFromResponsesRequest,
+  sessionLaneIdFromRequest, conversationIdFromResponsesRequest, assignNativeLogConversationId,
+  fillHermesLogConversationFallback, nativeLogConversationIdFromHeaders, sessionIdHeaderFromRequest,
+  promotePromptCacheKeySession, reasoningReplayConversationIdFromResponsesRequest,
 } from "../request-log-conversation";
 import { contextPrincipalIdOf, resolveContextPrincipal } from "../auth-cors";
 import { responseTurnMembership } from "./turn-membership";
@@ -302,6 +298,10 @@ export async function prepareResponsesRequest(
     contextPrincipalIdOf(options.admission),
     !concreteSelection,
   );
+  // After the diagnostic above: a body prompt_cache_key stands in for a missing session header (#9137).
+  if (inboundWire === "responses" && options.promptCacheKeyIsSharedCohort !== true) {
+    promotePromptCacheKeySession(req.headers, body, options.admission);
+  }
   if (!concreteSelection && !options.compactionRoutingOverride && inboundWire === "responses") {
     options.compactionRoutingOverride = applyCompactionRoutingOverride(body, req.headers, config, {
       endpoint: "responses",
@@ -576,6 +576,7 @@ export async function prepareResponsesRequest(
     // client body. Inside this try so a decode error answers exactly like a parse error.
     if (options.directRequest) parsed = options.directRequest.decode(parsed);
     parsed._nativeReasoningRetention = resolveNativeReasoningRetention(config);
+    parsed._admissionPrincipalId = replayPrincipal;
     // Capture before route rewrites or hosted sidecars can add tools; replayed catalogs are history.
     // Direct decoders already own current function names (including legacy Chat functions).
     // Project only those names; bridging the conversation would retain its reasoning twice.
@@ -669,9 +670,7 @@ export async function prepareResponsesRequest(
         // The enclosing branch already proves this is not the shared cohort.
         promptCacheKeyIsSharedCohort: false,
       });
-      if (normalizedCacheKey) {
-        parsed._reasoningReplayScope = { clientThreadId: normalizedCacheKey };
-      }
+      if (normalizedCacheKey) parsed._reasoningReplayScope = { clientThreadId: normalizedCacheKey };
     }
     if (cursorClientThreadId) parsed._cursorClientThreadId = cursorClientThreadId;
     if (options.shadowCallIntercepted === true) parsed._cursorIsolateConversation = true;
@@ -679,6 +678,7 @@ export async function prepareResponsesRequest(
       parsed._memoryModelPhase = options.memoryModelPhase;
       parsed._cursorIsolateConversation = true;
     }
+    if (options.advisorSessionIdentity) parsed._advisorSessionIdentity = options.advisorSessionIdentity;
   } catch (err) {
     if (isTranslatorBudgetExceededError(err)) {
       return markProxyError(formatErrorResponse(413, "request_too_large", "request translation buffer exceeded the safe limit", {
@@ -722,16 +722,10 @@ export async function prepareResponsesRequest(
     }
   }
   if (parsed._reasoningReplayScope) {
-    // Scope replay cells to the caller principal. On loopback, admission carries no identity,
-    // so resolve it from an opencodex API key the caller volunteered (same rule as context
-    // history ownership). A caller that presents none has no principal, and none is invented:
-    // every keyless local process would otherwise share one bucket, and a client-visible cell id
-    // would become enough to read another caller's retained search result. Without a principal
-    // bridgeSearchReplayScope yields no scope, so nothing is recorded or restored for it. The
-    // field is always rewritten so an absent principal also clears one a reused holder carried.
+    // Keyless loopback has no replay owner unless the caller volunteers a verified API key.
+    // Clear any prior holder identity too: a shared capacity budget must never grant replay access.
     const clientPrincipalId = options.replayPrincipal
-      ? options.replayPrincipal.clientPrincipalId
-      : resolveContextPrincipal(req, config, options.admission);
+      ? options.replayPrincipal.clientPrincipalId : resolveContextPrincipal(req, config, options.admission);
     parsed._reasoningReplayScope = { ...parsed._reasoningReplayScope, clientPrincipalId };
   }
   // Prefer a pre-populated id (routed Claude) over Responses headers that may be
@@ -1386,6 +1380,7 @@ export async function prepareResponsesRequest(
             "_promptCacheKeyIsSharedCohort",
             "_cursorClientThreadId",
             "_reasoningReplayScope",
+            "_admissionPrincipalId",
             "_nativeReasoningRetention",
             "_cursorIsolateConversation",
             "_codexNewHistory",
@@ -1971,6 +1966,7 @@ export async function prepareResponsesRequest(
     inboundSelector,
     admissionScope,
     advisorAdmissionPolicy,
+    advisorCallerPrincipal: replayPrincipal,
     translatorBudget,
     parsed,
     toolBridgeMaps,
