@@ -29,6 +29,21 @@ Gemini 4 Carbon appears in discovery and requires an eligible account to run.
 Native search and YouTube are separate gateway request options. YouTube also requires an operator
 opt-in.
 
+For a self-hosted gateway that needs to keep separate text parts in a Codex tool result on separate
+lines, this repository tracks `patches/gemini-app2api/responses-tool-output-newlines.patch`.
+It applies to Gemini App2API v1.11.0. Before switching to a new gateway checkout, run from the
+OpenCodex repository root with `gateway_checkout` set to the new checkout's path:
+
+```bash
+tool_output_patch="$PWD/patches/gemini-app2api/responses-tool-output-newlines.patch"
+git -C "$gateway_checkout" apply --check "$tool_output_patch" &&
+  git -C "$gateway_checkout" apply "$tool_output_patch" &&
+  (cd "$gateway_checkout" && node --test test/gateway-image-input.test.mjs)
+```
+
+If the patch no longer applies, check whether the new gateway already preserves these line breaks
+or needs the change reapplied, then run the gateway image-input test before starting it.
+
 ## DeepSeek: tokens versus image bytes
 
 DeepSeek documents a separate [48 MiB request-body limit](https://api-docs.deepseek.com/guides/files_api/).
