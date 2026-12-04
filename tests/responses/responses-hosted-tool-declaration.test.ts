@@ -128,6 +128,35 @@ describe("a declared hosted-tool denial reaches the serialized request", () => {
     expect(build(raw, gateway({ baseUrl: provider.baseUrl })).include).toEqual(raw.include);
   });
 
+  test("Gemini App2API receives paired multimodal tool results and assistant phase on stateless replay", () => {
+    const callId = "call_replay";
+    const message = {
+      type: "message", role: "assistant", phase: "commentary",
+      content: [{ type: "output_text", text: "Inspecting the attachment." }],
+    };
+    const result = {
+      type: "function_call_output", call_id: callId, output: [
+        { type: "input_text", text: "Synthetic tool output." },
+        { type: "input_image", image_url: "https://example.invalid/example.png" },
+      ],
+    };
+    const body = build({
+      previous_response_id: "resp_previous",
+      input: [
+        { role: "user", content: "Inspect the attachment." },
+        message,
+        { type: "function_call", name: "noop", call_id: callId, arguments: "{}" },
+        result,
+      ],
+      tools: [functionTool],
+    }, gateway({ statelessResponses: true, supportsResponsesOutputEncryptedContent: false }));
+    expect(body).not.toHaveProperty("previous_response_id");
+    expect(body.input).toEqual(expect.arrayContaining([message, result]));
+    expect(body.input).toEqual(expect.arrayContaining([expect.objectContaining({
+      type: "function_call", name: "noop", call_id: callId,
+    })]));
+  });
+
   test("only an opted-in route compacts the generated skills directory", () => {
     const directory = [
       "<skills_instructions>",
