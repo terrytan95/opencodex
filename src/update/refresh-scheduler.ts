@@ -4,6 +4,7 @@ import { isSourceBuildVersion, readVersionCache, REFRESH_INTERVAL_MS, writeFresh
 import { latestVersionAsync } from "./async-check";
 import { managedReleaseDirectory } from "./managed-release";
 import { sourceDashboardUpdatesEnabled } from "./source-dashboard-update";
+import { debPackageOwning } from "./deb-ownership";
 
 export const STALENESS_TICK_MS = 60 * 60 * 1000;
 export const RETRY_BASE_MS = 60_000;
@@ -147,6 +148,7 @@ export function createRefreshScheduler(deps: RefreshDeps = defaults) {
         sourceDashboardUpdatesEnabled: () => sourceUpdate,
         miseUpdateCommand: deps.guidance,
         latestVersion: () => latest,
+        ...(installer === "standalone" ? { debPackage: () => debPackageOwning(process.execPath) } : {}),
       });
     },
   };

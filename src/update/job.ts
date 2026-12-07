@@ -64,6 +64,7 @@ import type { UpdateMutationAuthorizer } from "./mutation-guard.mjs";
 import { spawnBindProbe, strictBindProbeScript } from "./bind-probe";
 import { withoutUpdateTeardownHandover, withUpdateTeardownHandover } from "./teardown-handover";
 import type { WorkerLaunchContext } from "./worker-launch";
+import { debPackageOwning, debUpdateHint } from "./deb-ownership";
 
 const RELEASE_NOTES_URL = "https://github.com/lidge-jun/opencodex/releases/latest";
 const UPDATE_JOB_FILENAME = "update-job.json";
@@ -130,6 +131,7 @@ const defaultCheckDeps: UpdateCheckDeps = {
   managedReleaseDirectory,
   sourceDashboardUpdatesEnabled,
   miseUpdateCommand,
+  debPackage: () => debPackageOwning(process.execPath),
 };
 
 function nodeBin(): string {
@@ -469,7 +471,10 @@ export function checkForUpdate(
   const latest = manualSource || installer === "standalone" ? null : deps.latestVersion(channel);
   const updateAvailable = !!latest && isNewer(latest, current, channel);
   let reason: string | undefined;
-  const command = installer === "standalone" ? STANDALONE_UPDATE_HINT : managedRelease || sourceUpdate ? "" : manualSource
+  const debPackage = installer === "standalone" ? deps.debPackage?.() ?? null : null;
+  const command = installer === "standalone"
+    ? (debPackage ? debUpdateHint(debPackage) : STANDALONE_UPDATE_HINT)
+    : managedRelease || sourceUpdate ? "" : manualSource
     ? manualSourceCommand()
     : installer === "mise"
       ? (ownership && deps.miseUpdateCommand?.(ownership)) ?? ""

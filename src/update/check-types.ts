@@ -21,4 +21,6 @@ export interface UpdateCheckDeps {
   managedReleaseDirectory?: () => boolean;
   sourceDashboardUpdatesEnabled?: () => boolean;
   miseUpdateCommand?: (ownership: InstallOwnership) => string | null;
+  /** The Debian package owning a standalone executable (src/update/deb-ownership.ts); absent checks nothing. */
+  debPackage?: () => string | null;
 }
