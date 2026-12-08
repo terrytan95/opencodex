@@ -5,7 +5,7 @@ import type { Root } from "react-dom/client";
 import { LanguageProvider, useI18n } from "../src/i18n";
 import { LOCALES, localeDisplayName } from "../src/i18n/shared";
 import { Select } from "../src/ui";
-import * as catalogs from "../src/i18n/catalogs";
+import * as catalogs from "../src/i18n/loader";
 
 // lidge-jun's review asked for a rendered language-switch smoke test demonstrating the
 // Traditional Chinese UI in the actual application surface. Two independent SSR renders (en,
@@ -159,7 +159,7 @@ async function choose(labels: string[]): Promise<void> {
   await act(async () => {
     option.click();
     const target = LOCALES.find(l => labels.includes(localeDisplayName(l.code)))!;
-    await catalogs.loadCatalog(target.code);
+    await catalogs.loadLocaleCatalog(target.code);
   });
 }
 
@@ -262,15 +262,15 @@ describe("French language switch on the real GUI surface", () => {
 });
 
 test("late catalog downloads cannot replace a newer language choice", async () => {
-  const french = await catalogs.loadCatalog("fr");
-  const korean = await catalogs.loadCatalog("ko");
+  const french = await catalogs.loadLocaleCatalog("fr");
+  const korean = await catalogs.loadLocaleCatalog("ko");
   await mountSurface();
   let finishFrench!: (value: catalogs.Catalog) => void;
   let finishKorean!: (value: catalogs.Catalog) => void;
-  const loaded = catalogs.loadedCatalog;
-  const cached = spyOn(catalogs, "loadedCatalog").mockImplementation(locale =>
+  const loaded = catalogs.getLoadedCatalog;
+  const cached = spyOn(catalogs, "getLoadedCatalog").mockImplementation(locale =>
     locale === "fr" || locale === "ko" ? undefined : loaded(locale));
-  const loader = spyOn(catalogs, "loadCatalog").mockImplementation(locale => new Promise(resolve => {
+  const loader = spyOn(catalogs, "loadLocaleCatalog").mockImplementation(locale => new Promise(resolve => {
     if (locale === "fr") finishFrench = resolve;
     else finishKorean = resolve;
   }));
@@ -286,12 +286,12 @@ test("late catalog downloads cannot replace a newer language choice", async () =
 });
 
 test("a failed language download keeps the current language and can be retried", async () => {
-  const french = await catalogs.loadCatalog("fr");
+  const french = await catalogs.loadLocaleCatalog("fr");
   await mountSurface();
-  const loaded = catalogs.loadedCatalog;
-  const cached = spyOn(catalogs, "loadedCatalog").mockImplementation(locale =>
+  const loaded = catalogs.getLoadedCatalog;
+  const cached = spyOn(catalogs, "getLoadedCatalog").mockImplementation(locale =>
     locale === "fr" ? undefined : loaded(locale));
-  const loader = spyOn(catalogs, "loadCatalog").mockRejectedValueOnce(new Error("offline")).mockResolvedValue(french);
+  const loader = spyOn(catalogs, "loadLocaleCatalog").mockRejectedValueOnce(new Error("offline")).mockResolvedValue(french);
   try {
     await act(async () => languageApi.setLocale("fr"));
     expect(languageApi.locale).toBe("en");

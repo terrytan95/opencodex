@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import { resetFailedLazyRoutes } from "../lib/retryable-lazy";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -23,8 +24,15 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     };
   }
 
+  componentWillUnmount() {
+    if (this.state.error) {
+      resetFailedLazyRoutes();
+    }
+  }
+
   private reload = () => {
     if (this.props.onReload) return this.props.onReload();
+    resetFailedLazyRoutes();
     this.setState({ error: null });
   };
 
