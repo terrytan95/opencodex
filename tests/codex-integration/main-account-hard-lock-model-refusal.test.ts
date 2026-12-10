@@ -8,6 +8,7 @@ import { clearAccountNeedsReauth } from "../../src/codex/account-runtime-state";
 import { captureMainQuotaWriter, clearMainAccountInfoCache, observeMainQuotaCredential, observeMainQuotaIdentity } from "../../src/codex/main-account-cache";
 import { resetCodexModelEntitlementCacheForTests } from "../../src/codex/model-entitlements";
 import { clearAccountQuota, setAccountQuotaFromParsed } from "../../src/codex/quota";
+import { MAIN_ACCOUNT_HARD_LOCK_SHORT_PERCENT } from "../../src/codex/quota-types";
 import { clearCodexUpstreamHealth, clearThreadAccountMap } from "../../src/codex/routing";
 import { handleResponses } from "../../src/server/responses";
 import type { OcxConfig } from "../../src/types";
@@ -156,7 +157,7 @@ test("a pool account's quota refusal is still returned while main is locked", as
 });
 
 test("below the lock threshold the caller's main serves the request itself", async () => {
-  observeMainShortUsage(89);
+  observeMainShortUsage(MAIN_ACCOUNT_HARD_LOCK_SHORT_PERCENT - 1);
   const { response, sends } = await dispatch();
   expect(sends).toEqual(["main"]);
   expect(response.status).toBe(200);
