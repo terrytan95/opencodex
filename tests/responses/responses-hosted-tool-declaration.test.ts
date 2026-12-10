@@ -54,7 +54,7 @@ const functionTool = {
 
 function build(rawBody: Record<string, unknown>, provider: OcxProviderConfig): Record<string, unknown> {
   const request = createResponsesPassthroughAdapter(provider).buildRequest({
-    modelId: GATEWAY_MODEL,
+    modelId: typeof rawBody.model === "string" ? rawBody.model : GATEWAY_MODEL,
     context: { messages: [] },
     stream: true,
     options: {},
@@ -155,6 +155,21 @@ describe("a declared hosted-tool denial reaches the serialized request", () => {
     expect(body.input).toEqual(expect.arrayContaining([expect.objectContaining({
       type: "function_call", name: "noop", call_id: callId,
     })]));
+  });
+
+  test("Gemini App2API receives Neon native search with a static user image and thinking level zero", () => {
+    const input = [{ type: "message", role: "user", content: [
+      { type: "input_text", text: "Find the public source for this image." },
+      { type: "input_image", image_url: "https://example.invalid/example.png" },
+    ] }];
+    const body = build({
+      model: "gemini-neon", input, native_search: true, thinking_level: 0, tools: [{ type: "web_search" }],
+    }, gateway({
+      baseUrl: "http://127.0.0.1:18989/v1", models: ["gemini-neon"], statelessResponses: true,
+      unsupportedHostedTools: ["web_search", "image_generation"],
+    }));
+    expect(body).toMatchObject({ model: "gemini-neon", input, native_search: true, thinking_level: 0 });
+    expect(body.tools ?? []).toEqual([]);
   });
 
   test("only an opted-in route compacts the generated skills directory", () => {

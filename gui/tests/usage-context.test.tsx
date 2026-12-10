@@ -42,7 +42,7 @@ test("context capture starts, renders bounded samples and stops without other AP
     expect(host.querySelectorAll(".context-legend dt")).toHaveLength(6);
     await act(async () => { toggle.click(); }); await settle();
     expect(writes).toEqual([true, false]);
-    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
   } finally {
     await act(async () => root.unmount());
     clearClientResourceStoresForTests(); globalThis.fetch = originalFetch; browser.close();

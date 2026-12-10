@@ -1,23 +1,23 @@
 diff --git a/src/openai-contract.mjs b/src/openai-contract.mjs
-index b483990..c94ddd9 100644
+index d958bc4..2449f62 100644
 --- a/src/openai-contract.mjs
 +++ b/src/openai-contract.mjs
-@@ -272,3 +272,4 @@ function content(value, { assistant = false, responses = false, user = false, to
+@@ -304,3 +304,4 @@ function content(value, { assistant = false, responses = false, user = false, to
    });
--  return parts.some(part => part.type === 'image_url') ? parts : parts.map(part => part.text).join('');
+-  return parts.some(part => part.type === 'image_url' || part.type === 'input_audio' || part.type === 'video_url') ? parts : parts.map(part => part.text).join('');
 +  // Keep separate Codex tool-result records on separate lines.
-+  return parts.some(part => part.type === 'image_url') ? parts : parts.map(part => part.text).join(toolOutput ? '\n' : '');
++  return parts.some(part => part.type === 'image_url' || part.type === 'input_audio' || part.type === 'video_url') ? parts : parts.map(part => part.text).join(toolOutput ? '\n' : '');
  }
 diff --git a/test/gateway-image-input.test.mjs b/test/gateway-image-input.test.mjs
-index f84a0f9..760bfe8 100644
+index 36afe6d..313e728 100644
 --- a/test/gateway-image-input.test.mjs
 +++ b/test/gateway-image-input.test.mjs
-@@ -328,3 +328,3 @@ test('Responses function_call_output accepts array output with input_text/input_
+@@ -348,3 +348,3 @@ test('Responses function_call_output accepts array output with input_text/input_
        call('call_txt'),
 -      { type: 'function_call_output', call_id: 'call_txt', output: [{ type: 'input_text', text: 'part-1 ' }, { type: 'input_text', text: 'part-2' }] },
 +      { type: 'function_call_output', call_id: 'call_txt', output: [{ type: 'input_text', text: 'part-1' }, { type: 'input_text', text: 'part-2' }] },
      ],
-@@ -332,3 +332,3 @@ test('Responses function_call_output accepts array output with input_text/input_
+@@ -352,3 +352,3 @@ test('Responses function_call_output accepts array output with input_text/input_
    assert.deepEqual(textArrayNorm.body.messages.map(m => m.role), ['user', 'assistant', 'tool']);
 -  assert.equal(textArrayNorm.body.messages[2].content, 'part-1 part-2');
 +  assert.equal(textArrayNorm.body.messages[2].content, 'part-1\npart-2');

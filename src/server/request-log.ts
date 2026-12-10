@@ -7,7 +7,6 @@ import { anthropicAccountTagField, stampApiKeyAccountLabel, usesApiKeyAccount } 
 import { finalizeProviderCacheAffinity } from "./request-log-cache-affinity";
 import { aggregateAttemptUsage } from "./request-log-attempt-usage";
 export { aggregateAttemptUsage } from "./request-log-attempt-usage";
-
 import { attemptAccountChanged, sealRequestAttemptIdentity } from "./request-log-account-rotation";
 export { sealRequestAttemptIdentity };
 import { credentialRecoveryStatus, retainRefusedAccount, sealedCredentialRefusals } from "./request-log-attempt-recovery";
@@ -123,12 +122,10 @@ interface CacheDiagnosticHooks {
 function cacheDiagnosticHooks(): CacheDiagnosticHooks | undefined {
   return (globalThis as Record<symbol, CacheDiagnosticHooks | undefined>)[CACHE_DIAGNOSTIC_HOOK];
 }
-
 /** Whether the cache diagnostic recorder will record inbound bodies (`OPENCODEX_CACHE_DEBUG=1`). */
 export function cacheDiagnosticsObserving(): boolean {
   return cacheDiagnosticHooks()?.enabled() === true;
 }
-
 export interface RequestLogContext extends DaybreakProgramFields, UpstreamErrorDiagnostics, LinkRequestLogCarrier, RequestBodyLogContext, CommittedComboLogFields {
   model: string;
   provider: string;
@@ -888,7 +885,6 @@ export function recordAdapterReasoning(
     delete attempt.reasoningWireValue;
   }
   recordAttemptRequestedEffort(logCtx);
-
   // Diagnostics must never make an otherwise valid upstream request fail. Config files
   // written by older versions (or edited by hand) can contain values that violate the
   // current TypeScript shape, so validate the runtime object before redacting strings.
@@ -905,7 +901,6 @@ export function recordAdapterReasoning(
       || !isValidReasoningWireValue(reasoning.wireField, reasoning.wireValue)) {
       return;
     }
-
     const effectiveEffort = redactSecretString(reasoning.effectiveEffort).slice(0, 64);
     const wireValue = typeof reasoning.wireValue === "string"
       ? redactSecretString(reasoning.wireValue).slice(0, 64)
@@ -941,7 +936,6 @@ export function recordAdapterTierMetadata(
   delete logCtx.activeTierMetadata;
   const attempt = logCtx.activeAttempt;
   if (attempt) delete attempt.tierOutcome;
-
   try {
     const outcome = metadata?.outcome;
     if (!metadata || !outcome) return;
