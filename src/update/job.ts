@@ -866,10 +866,8 @@ export function summarizeCommandOutput(
   signal: NodeJS.Signals | null,
 ): string | null {
   if (!stdout && !stderr && status === 0) return null;
-
   const parts: string[] = [];
   parts.push(signal ? `terminated by ${signal}` : `exit ${status ?? "null"}`);
-
   // Read npm's own named fields rather than reproducing its text — `code: E404 ·
   // 404: ...` tells a user exactly what happened and none of it can be a local path.
   const fields = npmDiagnosticFields(`${stderr}\n${stdout}`);
