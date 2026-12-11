@@ -374,7 +374,7 @@ Codex pool display capacity in `src/providers/codex-capacity.ts` calibrates the 
 missing five-hour window; unknown plans keep the conservative baseline and are counted in `unknownPlanAccounts`. An account given an explicit `weight` (the pooled Anthropic report, where every routable seat weighs 1) bypasses the plan table and is not counted there. The same weights (`codexCapacityWeight`) weight the Codex `pooled` windows of [`GET /api/quota-pool`](../quota-pool.md#pooled-windows).
 
 `codexMainAccountHardLock` is a local admission policy that is **on by default** since #5694, at
-short 90% and long `MAIN_ACCOUNT_HARD_LOCK_PERCENT` = 98%, overridden by ordered integer
+98% for both short and long windows, overridden by ordered integer
 `codexMainAccountHardLockThresholds` in 80..100. The 5h/short and weekly windows each govern on
 their own: either one reaching its effective threshold blocks, and an unknown or invalid reading in one never hides a block
 in the other (unknown still admits). Monthly governs only a monthly-only account. A block holds

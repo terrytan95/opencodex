@@ -1393,7 +1393,7 @@ wrapper, global proxy change or login rewrite is installed by these controls.
 ## Routed models during Codex reserve mode
 
 Codex Pool can optionally protect stored pool accounts at a selected 5-hour or weekly usage
-threshold. The Desktop/main account keeps its separate hard lock at 5h 80% and long-window 90% by default.
+threshold. The Desktop/main account keeps its separate hard lock at 98% by default for each applicable window.
 Set `codexPool.lowQuotaProtection` in configuration to pause accounts, record a log-and-API
 alert, or both; see [routing configuration](/reference/configuration/routing/#codex-pool-low-quota-protection).
 A pause takes effect for the next selection immediately, while saving it to disk is deferred.
