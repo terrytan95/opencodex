@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ChartHistogramIcon } from "@hugeicons/core-free-icons";
 import { useI18n, type TFn, type Locale } from "../i18n/shared";
@@ -22,8 +22,6 @@ import {
 } from "../components/v2-usage/usage-toolbar";
 import UsageCompanionView from "./usage-companion-view";
 import { readUsageTab, selectUsageTab, usageTabKeyDown } from "./usage-tab-keydown";
-
-const UsageContext = lazy(() => import("./usage-context"));
 
 import { useUsageSession } from "../components/v2-usage/use-usage-session";
 import { useUsageReport, UsageAccessDeniedError, UsageWindowMismatchError } from "../components/v2-usage/use-usage-report";
@@ -195,19 +193,17 @@ export default function Usage({ apiBase, connected = false, apiKeyId, topology =
         <h2 id="usage-page-title">{t("usage.title")}</h2>
       </div>
       <div className="page-tabs" role="tablist" aria-label={t("nav.usage")}>
-        {(["report", "context", "companion"] as const).map(item => (
+        {(["report", "companion"] as const).map(item => (
           <button key={item} type="button" role="tab" id={`usage-tab-${item}`}
             aria-selected={tab === item} aria-controls={`usage-panel-${item}`}
             tabIndex={tab === item ? 0 : -1}
             className={`page-tab${tab === item ? " page-tab--active" : ""}`}
             onClick={() => selectUsageTab(item)} onKeyDown={usageTabKeyDown}>
-            {t(item === "report" ? "usage.workspace.report" : item === "context" ? "context.title" : "usage.section.companion")}
+            {t(item === "report" ? "usage.workspace.report" : "usage.section.companion")}
           </button>
         ))}
       </div>
-      {tab === "context" ? <div role="tabpanel" id="usage-panel-context" aria-labelledby="usage-tab-context">
-        <Suspense fallback={<p className="muted">{t("common.loading")}</p>}><UsageContext key={apiBase} apiBase={apiBase} /></Suspense>
-      </div> : tab === "companion" ? (
+      {tab === "companion" ? (
         <div role="tabpanel" id="usage-panel-companion" aria-labelledby="usage-tab-companion">
           <UsageCompanionView apiBase={apiBase} providers={data?.providers ?? []} />
         </div>

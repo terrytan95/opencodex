@@ -676,8 +676,6 @@ describe("headless GUI parity CLI", () => {
       ["/api/telemetry", "ocx telemetry"],
       ["/api/update", "ocx system update"],
       ["/api/usage", "ocx observe usage"],
-      // Transient dashboard capture; no durable configuration or CLI verb.
-      ["/api/context-inspector", "(none — bounded dashboard diagnostics)"],
       ["/api/v2", "ocx v2/agent"],
       ["/api/windows-tray", "ocx tray"],
     ];

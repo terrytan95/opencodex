@@ -6,10 +6,7 @@ description: Provider entries, authentication, endpoints, model catalogs, quotas
 <!-- Created: 2026-10-16; Updated: 2026-10-18; Version: 1.1 (Vertex endpoint note) -->
 
 A provider defines the model endpoint, wire adapter and authentication method.
-
-## Gemini App2API
-
-See [Gemini App2API setup and upgrades](/guides/gemini-app2api/) for the gateway configuration and Codex compatibility patch.
+<a id="gemini-app2api"></a> See [Gemini App2API setup and upgrades](/guides/gemini-app2api/) for the gateway configuration and Codex compatibility patch.
 
 ## DeepSeek: tokens versus image bytes
 
@@ -1830,10 +1827,13 @@ remains exactly those two choices; a configured `["high", "xhigh"]` list does no
 See the [OpenCode Go model list](https://opencode.ai/docs/go/#models) for the current roster.
 A configured subset can exclude the lower tiers. Other providers retain their existing behavior.
 
-For a native-first picker, include native ids in `modelPickerOrder` followed by the routed ids. This orders the complete picker while preserving OpenCodex's separate
-natural-priority guidance calculation. Native Codex's advertised five follow picker priority and may change; exact-name override eligibility is not limited to that
-advertisement. Routed-only orders also place every listed model first, overriding featured positions. See the [ordering migration
-note](/guides/model-ordering/#migration-note-native-ids-in-existing-orders). `modelDisplayNames` on a provider controls readable labels without changing wire ids.
+For a native-first picker, include native ids in `modelPickerOrder` followed by the
+routed ids. This orders the complete picker while preserving OpenCodex's separate natural-priority
+guidance calculation. Native Codex's advertised five follow picker priority and may change;
+exact-name override eligibility is not limited to that advertisement. Routed-only orders keep
+their previous behavior. See the
+[ordering migration note](/guides/model-ordering/#migration-note-native-ids-in-existing-orders).
+`modelDisplayNames` on a provider controls readable labels without changing wire ids.
 
 ## Reasoning-effort rejection diagnostics
 

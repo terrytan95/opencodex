@@ -58,7 +58,6 @@ const PAGE_TKEY: Record<Page, TKey> = {
   remote: "nav.remote",
   "remote-workspace": "nav.remoteWorkspace",
   "codex-set": "nav.codexSet",
-  antigravity: "nav.antigravity",
   integrations: "nav.connect",
   claude: "nav.claude",
 };
@@ -79,7 +78,6 @@ const Subagents = retryableLazy(() => import("./pages/Subagents"));
 const Logs = retryableLazy(() => import("./pages/Logs"));
 const Usage = retryableLazy(() => import("./pages/Usage"));
 const Storage = retryableLazy(() => import("./pages/Storage"));
-const AntigravityAccounts = retryableLazy(() => import("./pages/AntigravityAccounts"));
 const CodexSet = retryableLazy(() => import("./pages/CodexSet"));
 const Integrations = retryableLazy(() => import("./pages/Integrations"));
 const Startup = retryableLazy(() => import("./pages/Startup"));
@@ -726,7 +724,6 @@ export default function App() {
           )}
           <ErrorBoundary
             key={shellPage}
-            onReload={() => window.location.reload()}
             pageName={t(PAGE_TKEY[shellPage])}
             title={t("errorBoundary.title")}
             message={t("errorBoundary.message")}
@@ -774,7 +771,6 @@ export default function App() {
                     statusApiBase={targets.link ? machineBase : sharedBase} statusSessionReady={targets.link ? hasApiSession("machine") : sharedSessionReady} childLink={targets.link}
                     pairingRecoveryAvailable={hubPairingAvailable} onRequestPairing={() => setHubPairingOpen(true)} workspaceAvailable={remoteWorkspaceAvailable} onOpenWorkspace={() => navigateToPage("remote-workspace")} />}
                   {page === "remote-workspace" && <RemoteWorkspaceRoute available={remoteWorkspaceAvailable} apiBase={sharedBase} hubOrigin={targets.shared.serverOrigin} onOpenRemoteLink={() => navigateToPage("remote")} />}
-                  {page === "antigravity" && <AntigravityAccounts key={sharedBase} apiBase={sharedBase} />}
                   {page === "codex-set" && <CodexSet apiBase={sharedBase} machineApiBase={machineBase} connected={targets.connected} targetKey={sharedTarget.key} />}
                   {shellPage === "integrations" && <Integrations apiBase={sharedBase} machineApiBase={machineBase} connected={targets.connected} />}
                 </Suspense>

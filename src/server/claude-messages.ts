@@ -6,8 +6,6 @@ import { collectedMessagesHeaders, type MessagesFailureVerdictSink } from "../cl
 import { clientFacingModelLabel, clientFacingModelText } from "../lib/error-destination";
 import { classifyUpstreamCondition } from "../lib/upstream-condition";
 import { CodexInstallationIdUnavailableError } from "../codex/installation-id";
-import { inspectContext } from "../usage/context-inspector";
-import { hasRoutingRules, routingHints } from "../routing/rules";
 import { recordLocalFailureDetail, type FailureDetail } from "./request-log-failure-detail";
 /**
  * Anthropic Messages inbound (/v1/messages + /v1/messages/count_tokens) for Claude Code.
@@ -739,7 +737,6 @@ async function handleClaudeMessagesWithBudget(
   const advisorAdmissionPolicy = logIds?.advisorAdmissionPolicy ?? captureAdmissionPolicy(config, logIds?.admission);
   try {
     anthropicBody = await readAnthropicBody(req, translatorBudget, resolveInboundBodyLimitBytes(config.maxInboundBodyBytes));
-    logCtx.contextDraft ??= inspectContext(anthropicBody, req.headers, logCtx.apiKeyId);
     clientModelLabel = clientFacingModelLabel(isRec(anthropicBody) ? anthropicBody.model : undefined);
     // Defensive [1m] strip (devlog 138): clients normally remove the context-variant
     // marker themselves; the 1M signal we act on is the anthropic-beta header.
@@ -1047,7 +1044,7 @@ async function handleClaudeMessagesWithBudget(
   };
   let directLeaveError: unknown;
   try {
-    const route = routeModel(config, internalBody.model as string, directPlan ? { ...directPlan.evidence, ...(hasRoutingRules(config) ? routingHints(internalBody, req.headers) : {}) } : evidenceFromBody(internalBody, req.headers, hasRoutingRules(config)));
+    const route = routeModel(config, internalBody.model as string, directPlan ? directPlan.evidence : evidenceFromBody(internalBody));
     // Settle the wire once so the sampling decision below reads the effective
     // adapter rather than the provider-wide default (#404).
     route.staticPolicy = captureRouteStaticPolicy(

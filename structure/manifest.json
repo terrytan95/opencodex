@@ -214,7 +214,9 @@
       "tier": 2,
       "title": "Codex Home",
       "scope": "CODEX_HOME resolution, the files opencodex manages there, and Codex-home diagnostics.",
-      "documents": ["src/codex/"]
+      "documents": [
+        "src/codex/"
+      ]
     },
     {
       "path": "codex-prompts.md",
@@ -327,7 +329,9 @@
       "tier": 2,
       "title": "Routed-row authorship",
       "scope": "Generated routed-row ownership signals and combo catalog description overrides.",
-      "documents": ["src/codex/catalog/ownership.ts"]
+      "documents": [
+        "src/codex/catalog/ownership.ts"
+      ]
     },
     {
       "path": "catalog-routed-defaults.md",
@@ -356,7 +360,9 @@
       "tier": 2,
       "title": "Subagent Surface And Capacity",
       "scope": "Surface mode, hybrid global flag, concurrent child limits and canonical Codex setting ownership.",
-      "documents": ["src/codex/"]
+      "documents": [
+        "src/codex/"
+      ]
     },
     {
       "path": "advisor.md",
@@ -523,21 +529,27 @@
       "tier": 3,
       "title": "Policy Candidate Fallback",
       "scope": "Original policy authorization, concrete candidate retries and physical destination deduplication.",
-      "documents": ["src/server/"]
+      "documents": [
+        "src/server/"
+      ]
     },
     {
       "path": "transports/responses-spend.md",
       "tier": 3,
       "title": "Responses Spend Reservations",
       "scope": "Credential-hop and durable spend reservations, and what a spent budget tells the client.",
-      "documents": ["src/lib/"]
+      "documents": [
+        "src/lib/"
+      ]
     },
     {
       "path": "transports/streaming-health.md",
       "tier": 3,
       "title": "Streaming Health And WebSocket",
       "scope": "Heartbeat and stall deadlines, plus the opt-in WebSocket transport.",
-      "documents": ["src/server/"]
+      "documents": [
+        "src/server/"
+      ]
     },
     {
       "path": "transports/inventory.md",
@@ -559,7 +571,9 @@
       "tier": 3,
       "title": "Images Data Plane",
       "scope": "Standalone image generation/edit relay and local hosted Responses image display.",
-      "documents": ["src/server/"]
+      "documents": [
+        "src/server/"
+      ]
     },
     {
       "path": "data-planes/search.md",
@@ -703,7 +717,9 @@
       "tier": 3,
       "title": "Protocol Paths",
       "scope": "Shared protocol vocabulary, declared feature dispositions, the ingress-by-upstream baseline, plan/trace shapes, and protocol settings.",
-      "documents": ["src/protocols/"]
+      "documents": [
+        "src/protocols/"
+      ]
     },
     {
       "path": "providers/anthropic-progress.md",
@@ -738,7 +754,9 @@
       "tier": 4,
       "title": "Anthropic Account Thresholds",
       "scope": "Account-owned usage thresholds, inheritance, routing boundaries and durable policy changes.",
-      "documents": ["src/oauth/"]
+      "documents": [
+        "src/oauth/"
+      ]
     },
     {
       "path": "providers/meta-muse.md",
@@ -758,7 +776,9 @@
       "tier": 4,
       "title": "OAuth Preset Reconciliation",
       "scope": "Operator limits and per-model declarations across startup reconciliation and OAuth upsert.",
-      "documents": ["src/oauth/"]
+      "documents": [
+        "src/oauth/"
+      ]
     },
     {
       "path": "providers/oauth-credential-siblings.md",
@@ -775,14 +795,18 @@
       "tier": 4,
       "title": "Antigravity Account Import",
       "scope": "Cockpit Tools import schema, identity check, probe-gated project_id fallback and no-write failure paths.",
-      "documents": ["src/oauth/"]
+      "documents": [
+        "src/oauth/"
+      ]
     },
     {
       "path": "providers/claude-cli-replay.md",
       "tier": 4,
       "title": "Claude CLI Replay",
       "scope": "Claude CLI stable replay, canonical tool schemas, capture-only client tool ownership and subscription usage admission.",
-      "documents": ["src/adapters/"]
+      "documents": [
+        "src/adapters/"
+      ]
     },
     {
       "path": "providers-and-adapters.md",
@@ -807,7 +831,9 @@
       "tier": 4,
       "title": "StepCode CLI Transport",
       "scope": "StepCode as a Step Plan transport: its own framed stdio wire, one process per conversation, inline SDK tools instead of an MCP catalog, and the bounded tool-result window.",
-      "documents": ["src/adapters/step-cli/"]
+      "documents": [
+        "src/adapters/step-cli/"
+      ]
     },
     {
       "path": "providers/opengateway.md",
@@ -1664,7 +1690,6 @@
         "src/update/guarded-tray-ops.ts",
         "src/update/job-pinned-start.ts",
         "src/update/job-supervised-restart.ts",
-        "src/update/source-dashboard-update.ts",
         "src/update/job.ts"
       ]
     },
@@ -1869,33 +1894,6 @@
         "src/server/management/consent-session.ts",
         "src/server/background-lifecycle.ts",
         "services/telemetry-collector/"
-      ]
-    },
-    {
-      "path": "context-inspector.md",
-      "tier": 5,
-      "title": "Context Inspector",
-      "scope": "Opt-in bounded request composition and in-memory context diagnostics.",
-      "documents": [
-        "src/usage/context-inspector.ts",
-        "src/usage/context-inspector-types.ts",
-        "src/server/request-log.ts",
-        "src/server/management/logs-usage-routes.ts",
-        "gui/src/pages/usage-context.tsx"
-      ]
-    },
-    {
-      "path": "routing-rules.md",
-      "tier": 2,
-      "title": "Routing Rules",
-      "scope": "Optional project, client and zoned time conditions within existing routing profiles.",
-      "documents": [
-        "src/routing/rules.ts",
-        "src/routing/profile.ts",
-        "src/routing/evaluator.ts",
-        "src/routing/request-evidence.ts",
-        "src/server/management/routing-profile-routes.ts",
-        "gui/src/components/RoutingRulesEditor.tsx"
       ]
     }
   ],

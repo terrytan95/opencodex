@@ -50,11 +50,10 @@ test("the sidebar is eleven group rows in two tiers, owning every sidebar page o
   });
   expect(NAV_GROUPS.find(group => group.id === "connect")?.embedded).toEqual(["claude"]);
 
-  // The Antigravity accounts page remains available by direct link.
+  // Every routable page belongs to exactly one row; a page in two rows would light both up.
   const owned = NAV_GROUPS.flatMap(group => [...group.pages, ...(group.embedded ?? [])]);
   expect(new Set(owned).size).toBe(owned.length);
-  expect(VALID_PAGES.has("antigravity")).toBe(true);
-  expect(new Set(owned)).toEqual(new Set([...VALID_PAGES].filter(page => page !== "antigravity")));
+  expect(new Set(owned)).toEqual(new Set(VALID_PAGES));
   expect(groupForPage("setup")?.id).toBe("connect");
   expect(groupForPage("storage")?.id).toBe("usage-logs");
   expect(groupForPage("dashboard")?.id).toBe("proxy");

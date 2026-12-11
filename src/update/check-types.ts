@@ -19,7 +19,6 @@ export interface UpdateCheckDeps {
   latestVersion: (tag: Channel) => string | null;
   /** True when this process runs from a release directory deployed by an external updater. */
   managedReleaseDirectory?: () => boolean;
-  sourceDashboardUpdatesEnabled?: () => boolean;
   miseUpdateCommand?: (ownership: InstallOwnership) => string | null;
   /** The Debian package owning a standalone executable (src/update/deb-ownership.ts); absent checks nothing. */
   debPackage?: () => string | null;
