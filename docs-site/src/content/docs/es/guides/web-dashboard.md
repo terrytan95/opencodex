@@ -263,6 +263,15 @@ En **Conectar → Claves API**, cada fila tiene un botón para eliminar su clave
 <a id="applying-a-codex-cli-update-over-http"></a>
 <a id="applying-a-codex-cli-update-from-the-dashboard"></a>
 
+### Actualizar una copia de OpenCodex desde el código fuente
+
+En macOS, una copia de trabajo que ejecute su propio servicio launchd puede activar las
+actualizaciones con `git config --local opencodex.dashboardUpdate true`. Abre el diálogo de
+actualización de OpenCodex y elige **Actualizar** cuando haya una versión nueva. El panel incorpora
+la versión oficial en la rama local, compila el código y reinicia el proxy si se solicita. Guarda
+los cambios locales con un commit o en el stash antes de empezar. Si hay un conflicto de fusión
+o falla la compilación, el servicio sigue usando la copia actual.
+
 ### Actualizar Codex CLI desde el dashboard
 
 **Codex → Codex CLI** comprueba y actualiza la CLI usada por OpenCodex, por separado de OpenCodex; nunca modifica Codex Desktop. **Buscar actualización** es de solo lectura: muestra instalador, propiedad, versión instalada y disponible, sesiones activas y causa de rechazo. Solo permite un plan aplicable y exige confirmar que cambia únicamente esa instalación. Aplica exactamente el plan mostrado y sigue su trabajo hasta actualizado, sin cambios, rechazado o incierto. Un resultado incierto nunca se reintenta ni revierte: inspecciona la instalación. Consultar de nuevo descarta plan y confirmación anteriores. Un dashboard conectado a Remote Hub informa que debe ejecutarse en el equipo propietario.
@@ -424,6 +433,20 @@ Termina un inicio de sesión o borrado OAuth antes de empezar el otro. Si no pue
 Los borradores de Ajustes y JSON se conservan en memoria por servidor: cambiarlo aparca el borrador; guardar escribe donde comenzó. Si cambió la configuración guardada, elige conservar tu borrador o cargarla. JSON combina solo tus cambios y señala conflictos; Ajustes solo escribe campos modificados. Un relay antiguo comprueba destino antes de enviar sin garantía atómica y avisa; actualiza el proxy. Cerrar o recargar pierde los borradores.
 
 - Créditos prepagados con 90% usado prevalecen en el titular si la ventana habitual no es crítica; si también lo es, se conserva esa ventana.
+
+## Captura de contexto
+
+Abre **Uso → Contexto**, activa la captura y envía un mensaje en tu cliente. La vista separa las
+estimaciones de instrucciones, herramientas, herramientas MCP, archivos, resultados de herramientas
+y conversación. Muestra los cambios entre solicitudes y, si están disponibles, los recuentos de entrada
+y caché que informa el proveedor. Expande las mayores contribuciones de una sesión para identificar
+entradas grandes. La captura guarda recuentos y excluye el texto del prompt.
+
+La captura se detiene a los 30 minutos y conserva en memoria las últimas 32 solicitudes de hasta
+64 sesiones. Al iniciar otra captura se borra la muestra anterior. La vista marca como incompletas
+las muestras limitadas o las que incluyen contexto anterior conservado por el servidor. Las estimaciones
+describen la solicitud entrante normalizada y pueden diferir de la facturación o de la carga final
+enviada al proveedor. La captura deja intacta la configuración del cliente y del enrutamiento.
 
 ## Elegir los proveedores de inferencia de OpenRouter
 
