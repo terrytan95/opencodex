@@ -90,7 +90,7 @@ describe("declared short-window producer evidence", () => {
         calls += 1;
         const data = { plan_type: "plus", rate_limit: {
           primary_window: { used_percent: percent,
-            limit_window_seconds: 18_000, reset_at: 1 },
+            limit_window_seconds: 18_000, reset_at: 4_000_000_000 },
           secondary_window: { used_percent: 0, limit_window_seconds: 604_800 },
           tertiary_window: { used_percent: 0 },
         } };
@@ -130,7 +130,7 @@ describe("declared short-window producer evidence", () => {
       const enabled = { codexMainAccountHardLock: true };
       const headers = new Headers({
         "x-codex-primary-used-percent": "0", "x-codex-primary-window-minutes": "300",
-        "x-codex-primary-reset-at": "1", "x-codex-secondary-used-percent": "0",
+        "x-codex-primary-reset-at": "4000000000", "x-codex-secondary-used-percent": "0",
         "x-codex-tertiary-used-percent": "0",
       });
       headers.set(`x-codex-${slot}-used-percent`, String(value));
@@ -224,7 +224,7 @@ describe("declared short-window producer evidence", () => {
     }
   }
 
-  test.each([0, "0", 89.99, "89.99", 90, "90", 99, "99", 100, "100"])("owned WHAM and headers accept valid boundary %s", async value => {
+  test.each([0, "0", 97.99, "97.99", 98, "98", 99, "99", 100, "100"])("owned WHAM and headers accept valid boundary %s", async value => {
     const aclOk = { success: true, exitCode: 0, timedOut: false, stdout: "" };
     setIcaclsRunnerForTests(() => aclOk);
     setAsyncIcaclsRunnerForTests(async () => aclOk);
@@ -240,12 +240,12 @@ describe("declared short-window producer evidence", () => {
     await fetchMainAccountInfo(true);
     const cfg = { codexMainAccountHardLock: true };
     expect(getMainPolicyQuota()?.weeklyPercent).toBe(Number(value));
-    expect(getMainAccountHardLockStatus(cfg).state).toBe(Number(value) < 90 ? "ready" : "blocked");
+    expect(getMainAccountHardLockStatus(cfg).state).toBe(Number(value) < 98 ? "ready" : "blocked");
     clearAccountQuota();
     applyAccountQuotaFromUpstreamHeaders(MAIN, new Headers({ "x-codex-primary-used-percent": String(value) }),
       undefined, writerFor());
     expect(getMainPolicyQuota()?.weeklyPercent).toBe(Number(value));
-    expect(getMainAccountHardLockStatus(cfg).state).toBe(Number(value) < 90 ? "ready" : "blocked");
+    expect(getMainAccountHardLockStatus(cfg).state).toBe(Number(value) < 98 ? "ready" : "blocked");
     expect(calls).toBe(1);
   });
 

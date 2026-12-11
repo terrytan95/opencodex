@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { MAIN_CODEX_ACCOUNT_ID } from "../../src/codex/account-id";
 
 interface Fixture {
-  scenario: "owned-89" | "owned-90" | "owned-99" | "foreign" | "unknown" | "recovery" | "second-listener"
+  scenario: "owned-97" | "owned-98" | "owned-99" | "foreign" | "unknown" | "recovery" | "second-listener"
     | "invalid-access-token" | "invalid-account-id" | "invalid-id-token" | "mismatched-identity" | "renewed-listener"
     | "stage-retry" | "manual-recovery" | "stale-sweep" | "retained-unknown-binding"
     | "conflicting-token-identities" | "conflicting-claims" | "owned-opaque-99";
@@ -180,7 +180,7 @@ const wire = async (token = fixture.bearer, id = fixture.accountId) => {
     body: JSON.stringify({ model: "gpt-5.6-sol", input: "synthetic startup probe", stream: false }),
   }), config, { model: "", provider: "" });
   const text = await response.text();
-  return { status: response.status, hardLockError: text.includes("codexMainAccountHardLock") };
+  return { status: response.status, hardLockError: text.includes("OpenCodex paused the ChatGPT main account") };
 };
 
 try {

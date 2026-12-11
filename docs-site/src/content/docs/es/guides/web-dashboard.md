@@ -176,7 +176,7 @@ Los detalles de una solicitud priorizan una causa reconocida de fallo del provee
 
 **Motivo del proveedor** muestra una condición clasificada, como límite de tasa, cuota o créditos agotados, exceso de contexto, ubicación no admitida, verificación de cuenta requerida o modelo no disponible. **Detalle del fallo** muestra texto redactado por el proxy, como un timeout de inactividad o un límite de bytes; las filas nuevas no guardan el mensaje de error original del proveedor. Los archivos `usage.jsonl` antiguos aún pueden contenerlo, pero el dashboard lo descarta al leerlos.
 
-Cuando el proxy rechaza repetir una solicitud, conserva HTTP 429 y el código `upstream_reset_replay_refused`. Sin embargo, la causa del fallo de la solicitud y del intento es `transport-ambiguous`, con permiso de reenvío `refused-ambiguous`: el proveedor puede haber procesado ya el turno. Un 429 auténtico del proveedor sigue clasificado como `rate-limit`, con permiso de reenvío `permitted`.
+Para `upstream_reset_replay_refused`, tanto el HTTP 429 predeterminado como el HTTP 502 opcional conservan la causa del fallo de la solicitud y del intento `transport-ambiguous`, con permiso de reenvío `refused-ambiguous`: el proveedor puede haber procesado ya el turno. Un 429 auténtico del proveedor sigue clasificado como `rate-limit`, con permiso de reenvío `permitted`.
 
 Si Codex cambia de cuenta después de un HTTP 402, los detalles de recuperación del intento muestran **Cuota de cuenta agotada (402)**. También se contabiliza como una recuperación de cuota en las métricas exportadas.
 
@@ -262,6 +262,15 @@ En **Conectar → Claves API**, cada fila tiene un botón para eliminar su clave
 
 <a id="applying-a-codex-cli-update-over-http"></a>
 <a id="applying-a-codex-cli-update-from-the-dashboard"></a>
+
+### Actualizar una copia de OpenCodex desde el código fuente
+
+En macOS, una copia de trabajo que ejecute su propio servicio launchd puede activar las
+actualizaciones con `git config --local opencodex.dashboardUpdate true`. Abre el diálogo de
+actualización de OpenCodex y elige **Actualizar** cuando haya una versión nueva. El panel incorpora
+la versión oficial en la rama local, compila el código y reinicia el proxy si se solicita. Guarda
+los cambios locales con un commit o en el stash antes de empezar. Si hay un conflicto de fusión
+o falla la compilación, el servicio sigue usando la copia actual.
 
 ### Actualizar Codex CLI desde el dashboard
 
@@ -424,6 +433,20 @@ Termina un inicio de sesión o borrado OAuth antes de empezar el otro. Si no pue
 Los borradores de Ajustes y JSON se conservan en memoria por servidor: cambiarlo aparca el borrador; guardar escribe donde comenzó. Si cambió la configuración guardada, elige conservar tu borrador o cargarla. JSON combina solo tus cambios y señala conflictos; Ajustes solo escribe campos modificados. Un relay antiguo comprueba destino antes de enviar sin garantía atómica y avisa; actualiza el proxy. Cerrar o recargar pierde los borradores.
 
 - Créditos prepagados con 90% usado prevalecen en el titular si la ventana habitual no es crítica; si también lo es, se conserva esa ventana.
+
+## Captura de contexto
+
+Abre **Uso → Contexto**, activa la captura y envía un mensaje en tu cliente. La vista separa las
+estimaciones de instrucciones, herramientas, herramientas MCP, archivos, resultados de herramientas
+y conversación. Muestra los cambios entre solicitudes y, si están disponibles, los recuentos de entrada
+y caché que informa el proveedor. Expande las mayores contribuciones de una sesión para identificar
+entradas grandes. La captura guarda recuentos y excluye el texto del prompt.
+
+La captura se detiene a los 30 minutos y conserva en memoria las últimas 32 solicitudes de hasta
+64 sesiones. Al iniciar otra captura se borra la muestra anterior. La vista marca como incompletas
+las muestras limitadas o las que incluyen contexto anterior conservado por el servidor. Las estimaciones
+describen la solicitud entrante normalizada y pueden diferir de la facturación o de la carga final
+enviada al proveedor. La captura deja intacta la configuración del cliente y del enrutamiento.
 
 ## Elegir los proveedores de inferencia de OpenRouter
 

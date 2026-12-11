@@ -36,30 +36,30 @@ function observe(quota: Omit<StoredAccountQuota, "updatedAt">): void {
 }
 
 /** Exact status contract (absent resetAt included); `window` is covered by the thresholds suite. */
-function expectPolicy(actual: MainAccountHardLockStatus, expected: Omit<MainAccountHardLockStatus, "thresholds">): void {
+function expectPolicy(actual: MainAccountHardLockStatus, expected: Omit<MainAccountHardLockStatus, "thresholds" | "windows"> & { windows: MainAccountHardLockStatus["windows"] }): void {
   const rest: Partial<MainAccountHardLockStatus> = { ...actual };
   delete rest.window;
-  expect(rest).toEqual({ thresholds: { short: 80, long: 90 }, ...expected });
+  expect(rest).toEqual({ thresholds: { short: 98, long: 98 }, ...expected });
 }
 
 describe("identity-bound main-account hard-lock policy", () => {
   test("an explicit opt-out preserves admission even at 100", () => {
     observe({ weeklyPercent: 100 });
     // The key is default-on since #5694: absent means enabled, only `false` opts out.
-    expectPolicy(getMainAccountHardLockStatus({}, now), { enabled: true, state: "blocked" });
+    expectPolicy(getMainAccountHardLockStatus({}, now), { enabled: true, state: "blocked", windows: [{ kind: "long", period: "weekly", state: "blocked", threshold: 98, percent: 100 }] });
     expect(isMainAccountHardLocked({ codexMainAccountHardLock: false }, now)).toBe(false);
-    expectPolicy(getMainAccountHardLockStatus({ codexMainAccountHardLock: false }, now), { enabled: false, state: "off" });
+    expectPolicy(getMainAccountHardLockStatus({ codexMainAccountHardLock: false }, now), { enabled: false, state: "off", windows: [] });
   });
 
   test("unknown is not a fabricated empty or exhausted quota", () => {
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "unknown" });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "unknown", windows: [] });
     setAccountQuotaFromParsed("__main__", { weeklyPercent: 100 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("unknown");
   });
 
-  test.each([89.99, 90, 100])("raw %s percent is compared without GUI rounding", percent => {
+  test.each([97.99, 98, 100])("raw %s percent is compared without GUI rounding", percent => {
     observe({ weeklyPercent: percent });
-    expect(getMainAccountHardLockStatus(enabled, now).state).toBe(percent < 90 ? "ready" : "blocked");
+    expect(getMainAccountHardLockStatus(enabled, now).state).toBe(percent < 98 ? "ready" : "blocked");
   });
 
   test("a short-only 98 reading blocks despite the rotation scorer's unknown sentinel", () => {
@@ -67,16 +67,22 @@ describe("identity-bound main-account hard-lock policy", () => {
     expect(isMainAccountHardLocked(enabled, now)).toBe(true);
   });
 
-  test("reset times accept seconds and milliseconds but recovery requires fresh evidence", () => {
+  test("reset times accept seconds and milliseconds and passed windows request recovery", () => {
     observe({ weeklyPercent: 99, weeklyResetAt: (now + 60_000) / 1000, shortPercent: 100, shortResetAt: now + 120_000 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 120_000 });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 120_000, windows: [
+      { kind: "short", period: "short", state: "blocked", threshold: 98, percent: 100, resetAt: now + 120_000 },
+      { kind: "long", period: "weekly", state: "blocked", threshold: 98, percent: 99, resetAt: now + 60_000 }] });
     expect(getMainAccountHardLockStatus(enabled, now + 60_000).state).toBe("blocked");
-    expectPolicy(getMainAccountHardLockStatus(enabled, now + 120_000), { enabled: true, state: "blocked" });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now + 120_000), { enabled: true, state: "unknown", recheck: true, windows: [
+      { kind: "short", period: "short", state: "reset-passed", threshold: 98, percent: 100, resetAt: now + 120_000 },
+      { kind: "long", period: "weekly", state: "reset-passed", threshold: 98, percent: 99, resetAt: now + 60_000 }] });
     observe({ shortPercent: 0 });
-    // Weekly99 still blocks on its own after the 5h window reads 0.
-    expect(getMainAccountHardLockStatus(enabled, now + 120_000).state).toBe("blocked");
+    // The expired weekly evidence remains pending a fresh read.
+    expect(getMainAccountHardLockStatus(enabled, now + 120_000)).toMatchObject({ state: "unknown", recheck: true });
     observe({ weeklyPercent: 0 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now + 120_000), { enabled: true, state: "ready" });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now + 120_000), { enabled: true, state: "ready", windows: [
+      { kind: "short", period: "short", state: "ready", threshold: 98, percent: 0 },
+      { kind: "long", period: "weekly", state: "ready", threshold: 98, percent: 0 }] });
   });
 
   test.each([
@@ -86,7 +92,7 @@ describe("identity-bound main-account hard-lock policy", () => {
   ])("partial update %j preserves expired main blocking evidence", partial => {
     const elapsed = Math.floor(Date.now() / 1000) - 60;
     observe({ shortPercent: 99, shortWindowSeconds: 18_000, shortResetAt: elapsed, weeklyPercent: 20 });
-    expect(getMainAccountHardLockStatus(enabled).state).toBe("blocked");
+    expect(getMainAccountHardLockStatus(enabled)).toMatchObject({ state: "unknown", recheck: true });
     const before = getMainPolicyQuota();
     observe(partial);
     expect(getMainPolicyQuota()).toMatchObject({
@@ -96,7 +102,7 @@ describe("identity-bound main-account hard-lock policy", () => {
       shortObservedAt: before?.shortObservedAt,
     });
     expect(getAccountQuota("__main__")?.shortPercent).toBeUndefined();
-    expect(getMainAccountHardLockStatus(enabled).state).toBe("blocked");
+    expect(getMainAccountHardLockStatus(enabled)).toMatchObject({ state: "unknown", recheck: true });
     observe({ shortPercent: 0 });
     expect(getMainAccountHardLockStatus(enabled).state).toBe("ready");
   });
@@ -116,7 +122,7 @@ describe("identity-bound main-account hard-lock policy", () => {
 
   test("one missing reset prevents a false scheduled-unlock promise", () => {
     observe({ weeklyPercent: 99, monthlyPercent: 99, monthlyResetAt: now + 60_000 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked" });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", windows: [{ kind: "long", period: "weekly", state: "blocked", threshold: 98, percent: 99 }] });
     expect(isMainAccountHardLocked(enabled, now + 24 * 60 * 60_000)).toBe(true);
   });
 
@@ -124,7 +130,7 @@ describe("identity-bound main-account hard-lock policy", () => {
     observe({ [field]: 98 });
     expect(isMainAccountHardLocked(enabled, now)).toBe(true);
     observe({ [field]: 0 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "ready" });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "ready", windows: [{ kind: field === "shortPercent" ? "short" : "long", period: field === "shortPercent" ? "short" : "weekly", state: "ready", threshold: 98, percent: 0 }] });
     observe({ [field]: 98 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("blocked");
   });
@@ -134,18 +140,20 @@ describe("identity-bound main-account hard-lock policy", () => {
     { shortPercent: 99, weeklyPercent: 20, state: "blocked" },
     { shortPercent: 97, weeklyPercent: 98, state: "blocked" },
     { shortPercent: 20, weeklyPercent: 100, state: "blocked" },
-    { shortPercent: 79.99, weeklyPercent: 89.99, state: "ready" },
-  ])("5h $shortPercent / weekly $weeklyPercent is $state: either window at its threshold blocks alone", ({ state, ...usage }) => {
+    { shortPercent: 89.99, weeklyPercent: 97.99, state: "ready" },
+  ])("5h $shortPercent / weekly $weeklyPercent is $state: either window at 98 blocks alone", ({ state, ...usage }) => {
     observe({ ...usage, shortWindowSeconds: 18_000 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe(state);
   });
 
   test("the lock holds until every blocking window reads lower", () => {
-    observe({ shortPercent: 99, shortWindowSeconds: 18_000, shortResetAt: now / 1000, weeklyPercent: 100 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked" });
+    observe({ shortPercent: 99, shortWindowSeconds: 18_000, shortResetAt: (now + 60_000) / 1000, weeklyPercent: 100 });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", windows: [
+      { kind: "short", period: "short", state: "blocked", threshold: 98, percent: 99, resetAt: now + 60_000 },
+      { kind: "long", period: "weekly", state: "blocked", threshold: 98, percent: 100 }] });
     observe({ shortPercent: 0 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("blocked");
-    observe({ weeklyPercent: 89 });
+    observe({ weeklyPercent: 97 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("ready");
     observe({ weeklyPercent: 98 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("blocked");
@@ -153,9 +161,13 @@ describe("identity-bound main-account hard-lock policy", () => {
 
   test("a blocked status reports the latest reset among the blocking windows only", () => {
     observe({ shortPercent: 99, shortResetAt: now + 60_000, weeklyPercent: 98, weeklyResetAt: now + 600_000 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 600_000 });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 600_000, windows: [
+      { kind: "short", period: "short", state: "blocked", threshold: 98, percent: 99, resetAt: now + 60_000 },
+      { kind: "long", period: "weekly", state: "blocked", threshold: 98, percent: 98, resetAt: now + 600_000 }] });
     observe({ shortPercent: 99, shortResetAt: now + 60_000, weeklyPercent: 40, weeklyResetAt: now + 600_000 });
-    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 60_000 });
+    expectPolicy(getMainAccountHardLockStatus(enabled, now), { enabled: true, state: "blocked", resetAt: now + 60_000, windows: [
+      { kind: "short", period: "short", state: "blocked", threshold: 98, percent: 99, resetAt: now + 60_000 },
+      { kind: "long", period: "weekly", state: "ready", threshold: 98, percent: 40, resetAt: now + 600_000 }] });
   });
 
   test("an unknown 5h reading neither hides a weekly block nor blocks alone", () => {
@@ -175,7 +187,7 @@ describe("identity-bound main-account hard-lock policy", () => {
   });
 
   test("weekly-only accounts do not use a higher monthly bar", () => {
-    observe({ weeklyPercent: 89, monthlyPercent: 100 });
+    observe({ weeklyPercent: 97, monthlyPercent: 100 });
     expect(getMainAccountHardLockStatus(enabled, now).state).toBe("ready");
   });
 
