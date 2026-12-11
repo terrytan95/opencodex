@@ -41,7 +41,7 @@ only the native main login signed in, they treat Codex as unavailable while the 
 ### Codex Pool low-quota protection
 
 `codexPool.lowQuotaProtection` applies only to stored Codex Pool accounts. The Desktop/main
-account keeps its separate 98% hard lock. The optional shape is:
+account keeps its separate per-window hard lock. The optional shape is:
 
 ```json
 {"codexPool":{"lowQuotaProtection":{"enabled":true,"threshold":80,"actions":{"pause":true,"notify":true,"desktop":true},"windows":{"short":true,"weekly":true}}}}

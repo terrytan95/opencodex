@@ -340,7 +340,24 @@ eligible model with `chatServiceTier: true`, or authorize only exact models with
 
 ### Selecting Flex in Codex
 
-For a routed provider and model verified to accept `service_tier: "flex"`, explicitly
+On the official OpenAI API (Responses with an API key), choose your usual model and
+select **Flex** from its speed menu. No second provider or API key is needed. Keep
+OpenCodex's global Fast mode on **Auto** (`fastMode` unset): `true` sends `priority`,
+and `false` removes `service_tier`, even when the picker still offers Flex.
+The menu advertises Flex only for exact models in [OpenAI’s Flex pricing
+table](https://developers.openai.com/api/docs/pricing?latest-pricing=flex), such as
+`gpt-6-sol`. GPT-6.2 Astra and Sol keep their existing options. Standard remains
+the default. Batch is a separate asynchronous job API, not an interactive speed.
+
+If OpenAI returns **429 Resource Unavailable**, retry later with Flex, or pick Standard
+yourself if latency matters more than price. The direct route does not switch your speed
+or rotate API keys for shared Flex capacity. A configured same-key retry keeps Flex.
+Usage estimates use published Flex prices when the official response confirms that tier,
+unless operator-defined model prices or provider-credit charges take precedence. When
+published Flex prices apply, cache writes without a distinguishable billing duration are
+left unpriced.
+
+For other routed providers and models verified to accept `service_tier: "flex"`, explicitly
 declare Flex support alongside the existing Fast wire. Merge these fields into the
 **existing** `providers.nanogpt` entry (do not replace its URL or credentials):
 
@@ -409,6 +426,15 @@ Removing the mapping or disabling that model's service-tier support removes the 
 from both the catalog and cache on the next successful sync.
 The active declaration also controls the Ultra Fast choice when Codex loads its model list over HTTP.
 [Fast and Ultrafast for Combos](/guides/combos/#fast-and-ultrafast-in-codex)
+
+For native Codex Pool requests, Ultra Fast uses the existing account selection strategy
+among accounts whose authenticated model list offers Ultra Fast for the requested model.
+Accounts with a known exhausted usage window are excluded, even when credits are enabled. Set `ultraFastAccountIds`
+in the Home configuration to restrict this pool further (for example, `["work-account"]`).
+Omit the list to allow any eligible account. An empty list disables Ultra Fast Pool dispatch.
+If a hand-edited list is malformed, OpenCodex treats it as empty and loads the other settings.
+If the stored main account cannot refresh its token, another eligible account can serve the turn.
+When no eligible account is available, the request fails before generation. Normal and Fast use the ordinary pool.
 
 For routed rows, `ultraFastTier` retains independently supplied Ultra Fast tiers from the
 same exact persisted row; generated routed tiers are not treated as operator-supplied.

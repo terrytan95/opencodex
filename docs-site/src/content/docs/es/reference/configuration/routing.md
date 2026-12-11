@@ -35,7 +35,7 @@ Establecer `preferModelAliasIds: true` para publicar alias de modelo incorporado
 
 ### Codex Pool Protección de baja cuota
 
-`codexPool.lowQuotaProtection` se aplica solo a las cuentas Codex Pool almacenadas. La cuenta de escritorio/principal mantiene su bloqueo separado del 98%. La forma opcional es:
+`codexPool.lowQuotaProtection` se aplica solo a las cuentas Codex Pool almacenadas. La cuenta de escritorio/principal mantiene su bloqueo independiente por ventana. La forma opcional es:
 
 ```json
 {"codexPool":{"lowQuotaProtection":{"enabled":true,"threshold":80,"actions":{"pause":true,"notify":true,"desktop":true},"windows":{"short":true,"weekly":true}}}}

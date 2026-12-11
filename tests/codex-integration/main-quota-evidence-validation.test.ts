@@ -159,7 +159,7 @@ describe("main policy window replacement", () => {
   function retainedShort() {
     const old = Date.now() - 16 * 24 * 60 * 60_000;
     writeColdPolicy({ shortPercent: 100, shortWindowSeconds: 18_000,
-      shortObservedAt: old, shortResetAt: old / 1000 + 300, weeklyPercent: 35 });
+      shortObservedAt: old, shortResetAt: Math.floor(Date.now() / 1000) + 300, weeklyPercent: 35 });
     expect(getMainAccountHardLockStatus(cfg).state).toBe("blocked");
   }
 

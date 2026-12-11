@@ -1,3 +1,4 @@
+import { parseHardLockOverrides, parseHardLockWindows } from "../main-hard-lock-parse";
 import { readUsageResponseJson, usageSummary30dResourceKey } from "../usage-summary-resource";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createBoundedFetch } from "../bounded-fetch";
@@ -27,6 +28,10 @@ import {
  */
 
 export interface MainAccountHardLockStatus {
+  configIssues?: string[];
+  windows?: { kind: "short" | "long"; period: "short" | "weekly" | "monthly"; state: "ready" | "blocked" | "unknown" | "reset-passed" | "unlocked"; percent?: number; threshold: number; resetAt?: number; unlockedBy?: "override" | "use-remaining" | "credits" }[];
+  overrides?: { window: "short" | "long"; resetAt?: number; expiresAt: number; suspended?: true }[];
+  recheck?: true;
   thresholds?: { short: number; long: number };
   window?: "short" | "long";
   externalUsage?: { window: "short" | "long"; fromPercent: number; toPercent: number; observedAt: number };
@@ -441,6 +446,7 @@ export function useCodexAccountPool(apiBase: string, enabled = true, targetKey?:
               const available = quotaAutoRefreshAvailability(account.quota);
               return {
                 ...account,
+                ...(account.mainAccountHardLock ? { mainAccountHardLock: { ...account.mainAccountHardLock, windows: parseHardLockWindows(account.mainAccountHardLock.windows), overrides: parseHardLockOverrides(account.mainAccountHardLock.overrides) } } : {}),
                 ...(logLabel ? { logLabel } : {}),
                 priority: normalizeAccountPriority(account.priority),
                 autoSwitchThresholdOverride: normalizeAccountAutoSwitchThreshold(

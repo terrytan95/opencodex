@@ -28,7 +28,9 @@ describe("per-window main-account hard lock", () => {
   test("5h at 80 blocks even with weekly headroom", () => {
     observe({ shortPercent: 80, weeklyPercent: 30 });
     expect(getMainAccountHardLockStatus({})).toEqual({ enabled: true, state: "blocked",
-      thresholds: { short: 80, long: 90 }, window: "short" });
+      thresholds: { short: 80, long: 90 }, window: "short", windows: [
+        { kind: "short", period: "short", state: "blocked", threshold: 80, percent: 80 },
+        { kind: "long", period: "weekly", state: "ready", threshold: 90, percent: 30 }] });
   });
   test("weekly 95 blocks by default and admits at a configured 96", () => {
     observe({ weeklyPercent: 95 });
@@ -65,7 +67,7 @@ describe("per-window main-account hard lock", () => {
       observe({ shortPercent: 92, shortResetAt: elapsed, weeklyPercent: 30 });
       observe(partial);
       expect(getMainPolicyQuota()).toMatchObject({ shortPercent: 92, shortResetAt: elapsed });
-      expect(getMainAccountHardLockStatus({}).state).toBe("blocked");
+      expect(getMainAccountHardLockStatus({ codexMainAccountHardLockThresholds: { short: 90 } })).toMatchObject({ state: "unknown", recheck: true, windows: [{ kind: "short", state: "reset-passed", percent: 92 }, { kind: "long", state: "ready", percent: 30 }] });
       observe({ shortPercent: 0 });
       expect(getMainAccountHardLockStatus({}).state).toBe("ready");
     });
