@@ -801,9 +801,9 @@ describe("accountPoolStrategy new-session routing", () => {
     expect(resolve2).not.toBe(resolve1);
   });
 
-  test.each(["weighted", "quota-pace"])("on-disk strategy %s defaults to quota", (strategy) => {
+  test("invalid on-disk strategy defaults to quota like Anthropic", () => {
     const config = makeThreeAccountConfig({
-      accountPoolStrategy: strategy as OcxConfig["accountPoolStrategy"],
+      accountPoolStrategy: "weighted" as OcxConfig["accountPoolStrategy"],
     });
     updateAccountQuota("a", 10);
     updateAccountQuota("b", 10);

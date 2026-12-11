@@ -59,7 +59,6 @@ function carriesTranslatableWords(value: string): boolean {
 // gap. Anything *not* on this list that ships an English-identical value is treated as a stale
 // placeholder and fails the build.
 const ZH_TW_KEEP_ENGLISH: ReadonlySet<string> = new Set([
-  "nav.antigravity", // Product name, like Codex and Claude.
   // The Codex sidebar row is the product name, kept in every locale like Claude.
   "nav.codexSet",
   "kiroLogin.iam", // AWS product name, retained in the original spelling.

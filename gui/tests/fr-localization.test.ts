@@ -2,8 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { formatResetFuture } from "../src/components/QuotaBars";
 import { formatUptime } from "../src/formatUptime";
 import type { TKey } from "../src/i18n";
-import { DICTS } from "./helpers/i18n-catalogs";
-import { LOCALES } from "../src/i18n/shared";
+import { DICTS, LOCALES } from "../src/i18n/shared";
 import { labSupplement } from "../src/i18n/lab-translations";
 import { ROUTING_COMPATIBILITY_FIELD_LABELS } from "../src/i18n/routing-compatibility-labels";
 import { visionReasoningLabel } from "../src/i18n/vision-reasoning-labels";
@@ -28,12 +27,6 @@ function carriesTranslatableWords(value: string): boolean {
 const INTENTIONAL_ENGLISH = new Set<TKey>([
   "remoteLinkDiagnostics.colPort", // "Port" is the same word in French (a network port column).
   "usageV2.remoteLink", // Remote Link is the product name.
-  "nav.antigravity", // Product name, like Codex and Claude.
-  // These standalone French labels have the same spelling as English.
-  "rules.action",
-  "context.instructions",
-  "context.conversation",
-  "context.session",
   "nav.claude", // Product name.
   "acctTable.pool.gemini", // Quota pool named after the product.
   "acctTable.pool.claudeGpt", // Quota pool named after the products.

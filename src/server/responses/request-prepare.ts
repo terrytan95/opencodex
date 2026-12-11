@@ -251,7 +251,6 @@ export async function prepareResponsesRequest(
       ? "system-derived"
       : options.promptCacheKeyIsSharedCohort === false ? "metadata-derived" : "caller",
     contextPrincipalIdOf(options.admission),
-    !concreteSelection,
   );
   // After the diagnostic above: a body prompt_cache_key stands in for a missing session header (#9137).
   if (inboundWire === "responses" && options.promptCacheKeyIsSharedCohort !== true) {
@@ -787,7 +786,7 @@ export async function prepareResponsesRequest(
     return pinnedRoute;
   };
   const routeSelector = (selector: string): RouteResult =>
-    pinnedComboContinuation(selector) ?? routeModel(config, selector, routeEvidence(options, parsed, req.headers, config));
+    pinnedComboContinuation(selector) ?? routeModel(config, selector, routeEvidence(options, parsed));
   // The subagent fallback chain checks availability through the same ordered selection, so a tool continuation
   // answered by one of its quota-only Combos keeps that Combo before the chain is walked. Its result is marked
   // pinned, so the reroute goes through the pin even when the Combo's selector matches the requested bare model.
@@ -901,7 +900,7 @@ export async function prepareResponsesRequest(
       const resolved = concreteSelection
         ? routeConcreteModel(config, modelId)
         : parsed._compactionRequest === true
-          ? routeCompactionModel(config, modelId, routeEvidence(options, parsed, req.headers, config))
+          ? routeCompactionModel(config, modelId, routeEvidence(options, parsed))
           : routeSelector(modelId);
       // A Pool 2 selector may leave Pool 2 only through an operator-configured cross-provider
       // blocked-model redirect, which the router marks as a credential-domain rewrite. Any other

@@ -274,10 +274,6 @@ Cursor, Kiro, Zed Hosted AI and Nous Portal are login-only and have no API-key e
 login-only too: `ocx login google-antigravity` signs in with your Google account over the Cloud Code
 Assist wire, and the `google` preset beside it is the AI Studio Gemini API — a different product
 reached with its own key, not a key mode for the same login.
-Providers → Google Antigravity → Accounts opens the account pool. The direct link
-`#antigravity` shows the same signed-in accounts, with account cards, model quota bars,
-refresh, switching, pause/resume, aliases, removal, login and Cockpit import. Opening the page
-does not switch the selected account.
 
 :::danger[Google can disable Gemini and Antigravity on the Google account]
 The Antigravity login is meant for Google's own Antigravity app. Users of third-party tools have
@@ -296,7 +292,7 @@ JSON, invalid roots, unfinished onboarding and completion with an error or witho
 The summary omits upstream values, arbitrary key names and account/project identifiers. Login
 still requires a discovered project and saves no account when discovery fails.
 
-The Antigravity account pool and Accounts tab show an observed membership tier as a badge beside the account
+The Antigravity Accounts tab shows an observed membership tier as a badge beside the account
 label, using the upstream tier ID (for example `free-tier` or `gemini-pro`). No badge appears
 when the plan is unknown; it does not affect routing or quota.
 
@@ -814,7 +810,6 @@ On upgrade, startup adds Pro to a saved model list only when it exactly matches 
 - **Explicit import only:** opencodex reads `~/.dsh/.credentials.yaml` (or `$DSH_HOME/.credentials.yaml`) only when you run `ocx login dsh-account` or select **Log in** on the DeepSeek Account (DSH) row of the dashboard's **Add provider** picker. It never copies, imports, or uses the token on its own.
 - **Read-only DSH credential store:** OpenCodeX treats `~/.dsh/.credentials.yaml` as strictly read-only. OpenCodeX never writes, modifies, removes, or alters the permissions of any files belonging to DeepSeek Harness.
 - **Isolated credential copy & logout:** Upon import, OpenCodeX validates the token against DeepSeek's authoritative identity endpoint (`/auth-api/v0/users/current`) and saves its own copy to the OpenCodeX auth store. Logging out or removing the account in OpenCodeX only deletes the OpenCodeX local copy; it never triggers upstream remote session logout and will not sign you out of DeepSeek Harness Desktop.
-- **Blocked profile endpoint:** If the identity endpoint returns HTTP 403 or a WAF challenge, OpenCodex validates the grant through `/api/v0/users/get_user_summary`. The imported account uses a credential fingerprint, not a verified user ID. The same grant reuses its slot. If the grant changes or profile access returns, use **Add account** instead of reauthenticating the old slot; this can create a separate row for the same person.
 - **No background token rotation & 401 re-import:** DSH session grants do not feature an automatic background refresh endpoint. If upstream returns HTTP 401 (`ACCOUNT_TOKEN_INVALID`), OpenCodeX marks the account `needsReauth` and halts routing. To restore access, the user must explicitly re-import via `ocx login dsh-account`.
 - **Identity endpoint answers without a profile:** if the identity endpoint answers with a success status but no profile (for example an empty HTTP 202 from DeepSeek's CDN), the import stops without saving anything and reports `HTTP <status>` with "The grant was not rejected; retry later." This is not an invalid grant, so signing in to DeepSeek Harness again does not help; retry the import later.
 - **Third-party disclaimer:** OpenCodeX makes no claim of official endorsement or authorization by DeepSeek for third-party clients reusing session grants.

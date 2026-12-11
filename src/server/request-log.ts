@@ -1,4 +1,3 @@
-import { inspectContext, finishContext, type ContextDraft } from "../usage/context-inspector";
 import { existsSync, readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { clientNameField, normalizeRecordedClient, type UsageClient } from "../usage/client";
@@ -7,6 +6,7 @@ import { anthropicAccountTagField, stampApiKeyAccountLabel, usesApiKeyAccount } 
 import { finalizeProviderCacheAffinity } from "./request-log-cache-affinity";
 import { aggregateAttemptUsage } from "./request-log-attempt-usage";
 export { aggregateAttemptUsage } from "./request-log-attempt-usage";
+
 import { attemptAccountChanged, sealRequestAttemptIdentity } from "./request-log-account-rotation";
 export { sealRequestAttemptIdentity };
 import { credentialRecoveryStatus, retainRefusedAccount, sealedCredentialRefusals } from "./request-log-attempt-recovery";
@@ -122,10 +122,12 @@ interface CacheDiagnosticHooks {
 function cacheDiagnosticHooks(): CacheDiagnosticHooks | undefined {
   return (globalThis as Record<symbol, CacheDiagnosticHooks | undefined>)[CACHE_DIAGNOSTIC_HOOK];
 }
+
 /** Whether the cache diagnostic recorder will record inbound bodies (`OPENCODEX_CACHE_DEBUG=1`). */
 export function cacheDiagnosticsObserving(): boolean {
   return cacheDiagnosticHooks()?.enabled() === true;
 }
+
 export interface RequestLogContext extends DaybreakProgramFields, UpstreamErrorDiagnostics, LinkRequestLogCarrier, RequestBodyLogContext, CommittedComboLogFields {
   model: string;
   provider: string;
@@ -143,7 +145,6 @@ export interface RequestLogContext extends DaybreakProgramFields, UpstreamErrorD
   logicalRequestId?: string;
   /** Process-local privacy-bounded cache diagnostic; never persisted with request logs. */
   cacheDiagnosticDraft?: CacheDiagnosticDraft;
-  contextDraft?: ContextDraft;
   /**
    * Internal live reference to this request's execution budget; omitted from RequestLogEntry and
    * JSONL. Read at final-log time so the row reports the budget's FINAL state rather than a
@@ -325,9 +326,7 @@ export function observeCacheDiagnosticInbound(
   headers: Headers,
   source: PromptCacheKeySource,
   admissionPrincipal?: string,
-  captureContext = true,
 ): void {
-  if (captureContext) logCtx.contextDraft ??= inspectContext(body, headers, logCtx.apiKeyId);
   const draft = cacheDiagnosticHooks()?.observeInbound(body, headers, source, admissionPrincipal);
   if (draft) logCtx.cacheDiagnosticDraft = draft;
 }
@@ -885,6 +884,7 @@ export function recordAdapterReasoning(
     delete attempt.reasoningWireValue;
   }
   recordAttemptRequestedEffort(logCtx);
+
   // Diagnostics must never make an otherwise valid upstream request fail. Config files
   // written by older versions (or edited by hand) can contain values that violate the
   // current TypeScript shape, so validate the runtime object before redacting strings.
@@ -901,6 +901,7 @@ export function recordAdapterReasoning(
       || !isValidReasoningWireValue(reasoning.wireField, reasoning.wireValue)) {
       return;
     }
+
     const effectiveEffort = redactSecretString(reasoning.effectiveEffort).slice(0, 64);
     const wireValue = typeof reasoning.wireValue === "string"
       ? redactSecretString(reasoning.wireValue).slice(0, 64)
@@ -936,6 +937,7 @@ export function recordAdapterTierMetadata(
   delete logCtx.activeTierMetadata;
   const attempt = logCtx.activeAttempt;
   if (attempt) delete attempt.tierOutcome;
+
   try {
     const outcome = metadata?.outcome;
     if (!metadata || !outcome) return;
@@ -1604,11 +1606,6 @@ function writeFinalRequestLog(
   });
   const logicalRequestId = logCtx.logicalRequestId ?? logCtx.executionBudget?.logicalRequestId;
   const normalizedCacheValue = loggedUsage?.cacheReadInputTokens ?? loggedUsage?.cachedInputTokens;
-  const contextUsage = attempts?.length ? attempts.at(-1)?.usage : loggedUsage;
-  finishContext(logCtx.contextDraft, { provider: logCtx.provider, model: logCtx.model,
-    inputTokens: contextUsage?.estimated ? undefined : contextUsage?.inputTokens,
-    cachedTokens: cacheProvenance === "observed" ? (contextUsage?.cacheReadInputTokens ?? contextUsage?.cachedInputTokens) : undefined });
-  logCtx.contextDraft = undefined;
   cacheDiagnosticHooks()?.finalize({
     requestId,
     ...(isLogicalRequestId(logicalRequestId) ? { logicalRequestId } : {}),

@@ -156,17 +156,9 @@ function fence(label: string, body: string): string {
   return `[${label}]\n${fenceBody(body)}`;
 }
 
-function disambiguateCodexGoalSkill(text: string): string {
-  // agy can interpret references to Codex's slash command as its own goal mode.
-  return text.replace(/^<skills_instructions>\r?\n[\s\S]*?^<\/skills_instructions>\r?$/gm, block =>
-    block.replace(/^(- \S+?: )([^\r\n]+?)( \(file: [^\r\n]+\)\r?)$/gm,
-      (_, name, description, path) => name + description.replace(/\bCodex \/goal\b/g, "Codex goal-mode") + path),
-  );
-}
-
 /** The system text of a parsed request, or "" when there is none. */
 export function acpSystemText(parsed: OcxParsedRequest): string {
-  return disambiguateCodexGoalSkill(parsed.context.systemPrompt?.filter(line => line.trim().length > 0).join("\n") ?? "");
+  return parsed.context.systemPrompt?.filter(line => line.trim().length > 0).join("\n") ?? "";
 }
 
 const MIN_CLIPPED_BLOCK_BYTES = 256;
@@ -499,7 +491,6 @@ export function buildAcpPrompt(
       text = [text, ...calls].filter(Boolean).join("\n\n");
     }
     if (!text.trim()) continue;
-    if (message.role === "developer") text = disambiguateCodexGoalSkill(text);
     const label = message.role === "assistant" ? "Assistant" : message.role === "developer" ? "System" : "User";
     if (index === latestUser) latestUserBlock = blocks.length;
     add(fence(label, text), priority, callIds ? { callIds, assistantCalls } : {});

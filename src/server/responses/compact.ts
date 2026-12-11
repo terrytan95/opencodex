@@ -4,7 +4,6 @@ import { conversationStateAccountId, releaseRequestOwnedMainOnOutcome, isKeyedRe
 import { CodexInstallationIdUnavailableError } from "../../codex/installation-id";
 import { MAIN_CODEX_ACCOUNT_ID } from "../../codex/account-id";
 import { isolateCodexPoolClientMetadata } from "../../codex/forward-transport-headers";
-import { hasRoutingRules } from "../../routing/rules";
 import { captureAccountAutoPauseAttempt, wasAccountAutoPaused, wasPermanentAccountRefusal } from "../../oauth/account-auto-pause";
 import { spendLedgerStorageErrorResponse } from "./spend-storage-error";
 import { captureAdmissionPolicy } from "../capture-admission-policy";
@@ -614,9 +613,10 @@ async function handleResponsesCompactInTurn(
     // Compact requests route through the same policy evaluation as normal
     // turns, so body-derived evidence (tools/image) must reach the first
     // evaluation too - not only the later handleResponses dispatch.
-    // Codex can select a bare native model for compaction (#2901). The
-    // compaction router can resolve it to the configured default provider.
-    route = routeCompactionModel(config, compactModel, evidenceFromBody(raw, req.headers, hasRoutingRules(config)));
+    // Codex selects a bare native model for compaction even when the operator
+    // routes ordinary turns elsewhere (#2901); the compaction-scoped router
+    // may land that on the configured default provider instead of 404.
+    route = routeCompactionModel(config, compactModel, evidenceFromBody(raw));
     // A compaction override picks the model, not the caller, so the key's scope
     // is applied to what the override resolved to rather than to the selector
     // the client sent.

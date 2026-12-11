@@ -140,7 +140,6 @@ describe("account pool strategy helpers", () => {
     expect(normalizeAccountPoolStrategy("reset-first")).toBe("reset-first");
     expect(normalizeAccountPoolStrategy("reset-near-weighted")).toBe("reset-near-weighted");
     expect(normalizeAccountPoolStrategy("weighted")).toBe(DEFAULT_ACCOUNT_POOL_STRATEGY);
-    expect(normalizeAccountPoolStrategy("quota-pace")).toBe(DEFAULT_ACCOUNT_POOL_STRATEGY);
     expect(normalizeAccountPoolStrategy(undefined)).toBe("quota");
   });
 

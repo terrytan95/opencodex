@@ -79,22 +79,3 @@ Ejemplo de guardar carga útil:
   }
 }
 ```
-
-## Reglas de proyecto y horario
-
-En **Modelos → Enrutamiento → Reglas**, añade una regla, elige el destino y selecciona
-**Preferir** o **Pausar**. Después, asigna una carpeta, un cliente o un horario.
-Deben cumplirse todas las condiciones. Usa las flechas para ordenar las preferencias.
-Se aplican todas las pausas coincidentes, incluso a los destinos de respaldo. Guarda los cambios
-antes de usar la vista previa. Si el destino preferido no está disponible, se aplica la puntuación habitual.
-
-Las reglas de carpeta también incluyen los subdirectorios. El cliente debe indicar su carpeta
-mediante `x-ocx-project`, `metadata.cwd`, `metadata.project` o un marcador `<cwd>` en un mensaje
-de sistema o de desarrollador. Las carpetas desconocidas no coinciden. El nombre del cliente
-se obtiene de `x-ocx-client`, `metadata.client` o de prefijos reconocidos en originator o User-Agent
-(`codex`, `claude`, `opencode`, `pi`, `grok`). Estos indicios no sirven como control de acceso.
-
-El horario usa la zona horaria elegida y excluye la hora de fin. Si la hora inicial y final coincide,
-la regla cubre todo el día. Una franja nocturna pertenece al día en que empieza. La vista previa
-simula el horario y sigue usando los datos actuales de capacidad, coste y estado del servicio.
-Las reglas dejan intacto el cuerpo de la solicitud.

@@ -7,8 +7,7 @@ import { CodexAccountPoolCards } from "../src/components/codex-account-pool-card
 import type { ProviderAuthHandlers } from "../src/components/provider-workspace/types";
 import type { OAuthAccount } from "../src/hooks/useProviderAccountPools";
 import type { WorkspaceItem } from "../src/provider-workspace/catalog";
-import { DICTS } from "./helpers/i18n-catalogs";
-import { I18nContext, interpolate, LOCALES, type Locale, type TFn } from "../src/i18n/shared";
+import { I18nContext, DICTS, interpolate, LOCALES, type Locale, type TFn } from "../src/i18n/shared";
 import { formatAccountPauseTooltip } from "../src/account-pause-display";
 import { ACCOUNT_PAUSE_REASONS } from "../../src/types/account-auto-pause";
 
