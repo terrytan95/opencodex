@@ -63,7 +63,7 @@ describe("Codex account pool strategy management API", () => {
   });
 
   test("PUT /api/codex-auth/pool-strategy rejects invalid strategy", async () => {
-    for (const bad of ["weighted", "quota-pace", "", 1, null, "Quota"]) {
+    for (const bad of ["weighted", "", 1, null, "Quota"]) {
       const req = new Request("http://localhost/api/codex-auth/pool-strategy", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

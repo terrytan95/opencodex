@@ -28,7 +28,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const commitDisplayed = useCallback((nextLocale: Locale, nextCatalog: Catalog) => {
     setActiveLocale(nextLocale);
-    try { localStorage.setItem("ocx-lang", nextLocale); } catch { /* ignore */ }
     setDisplayed(prev =>
       prev.locale === nextLocale && prev.catalog === nextCatalog
         ? prev
@@ -63,6 +62,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [displayed.locale]);
 
   useEffect(() => {
+    try { localStorage.setItem("ocx-lang", requestedLocale); } catch { /* ignore */ }
+
     const seq = ++requestSeqRef.current;
     const pending = pendingLoadRef.current;
     pendingLoadRef.current = null;
@@ -82,7 +83,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         }
       },
       () => {
-        // Keep the displayed language and saved preference until a load succeeds.
+        if (!cancelled && requestSeqRef.current === seq) {
+          commitDisplayed("en", EN_CATALOG);
+        }
       },
     );
     return () => {

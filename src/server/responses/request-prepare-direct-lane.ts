@@ -2,8 +2,7 @@ import type { HandleResponsesOptions } from "./core-options";
 import type { PolicyRequestEvidence } from "../../routing/evaluator";
 import type { RequestLogContext } from "../request-log";
 import type { RouteResult } from "../../router";
-import { hasRoutingRules, routingHints } from "../../routing/rules";
-import type { OcxConfig, OcxParsedRequest } from "../../types";
+import type { OcxParsedRequest } from "../../types";
 import { markProtocolEntry, protocolMarkFeatures } from "../../protocols/trace";
 import { isAntigravityRoute } from "../antigravity-direct-eligibility";
 import { evidenceFromBody } from "../../routing/request-evidence";
@@ -18,11 +17,8 @@ import { evidenceFromBody } from "../../routing/request-evidence";
  */
 
 /** Policy-routing evidence. The direct lane's settings-only body has no conversation to scan. */
-export function routeEvidence(options: Pick<HandleResponsesOptions, "directRequest">, parsed: OcxParsedRequest, headers: Headers, config: OcxConfig): PolicyRequestEvidence {
-  const enabled = hasRoutingRules(config);
-  return options.directRequest
-    ? { ...options.directRequest.evidence, ...(enabled ? routingHints(parsed._rawBody, headers) : {}) }
-    : evidenceFromBody(parsed._rawBody, headers, enabled);
+export function routeEvidence(options: Pick<HandleResponsesOptions, "directRequest">, parsed: OcxParsedRequest): PolicyRequestEvidence {
+  return options.directRequest?.evidence ?? evidenceFromBody(parsed._rawBody);
 }
 
 /**

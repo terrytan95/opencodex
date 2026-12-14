@@ -36,17 +36,17 @@ function observe(quota: Omit<StoredAccountQuota, "updatedAt">): void {
 }
 
 describe("main-account hard lock judgement", () => {
-  test("both windows use their fork defaults and each blocks on its own", () => {
-    expect(resolveMainAccountHardLockThresholds(undefined)).toEqual({ short: 80, long: 90 });
-    observe({ shortPercent: 79, shortResetAt: now + HOUR, weeklyPercent: 10, weeklyResetAt: now + 48 * HOUR });
+  test("both windows default to 98 and each blocks on its own", () => {
+    expect(resolveMainAccountHardLockThresholds(undefined)).toEqual({ short: 98, long: 98 });
+    observe({ shortPercent: 97, shortResetAt: now + HOUR, weeklyPercent: 10, weeklyResetAt: now + 48 * HOUR });
     expect(getMainAccountHardLockStatus({}, now).state).toBe("ready");
-    observe({ shortPercent: 80, shortResetAt: now + HOUR, weeklyPercent: 10, weeklyResetAt: now + 48 * HOUR });
+    observe({ shortPercent: 98, shortResetAt: now + HOUR, weeklyPercent: 10, weeklyResetAt: now + 48 * HOUR });
     const status = getMainAccountHardLockStatus({}, now);
     expect(status.state).toBe("blocked");
     expect(status.window).toBe("short");
     expect(status.windows).toEqual([
-      { kind: "short", period: "short", state: "blocked", threshold: 80, percent: 80, resetAt: now + HOUR },
-      { kind: "long", period: "weekly", state: "ready", threshold: 90, percent: 10, resetAt: now + 48 * HOUR },
+      { kind: "short", period: "short", state: "blocked", threshold: 98, percent: 98, resetAt: now + HOUR },
+      { kind: "long", period: "weekly", state: "ready", threshold: 98, percent: 10, resetAt: now + 48 * HOUR },
     ]);
   });
 
@@ -56,7 +56,7 @@ describe("main-account hard lock judgement", () => {
     expect(status.state).toBe("unknown");
     expect(status.recheck).toBe(true);
     expect(status.windows).toEqual([
-      { kind: "long", period: "weekly", state: "reset-passed", threshold: 90, percent: 99, resetAt: now - 1 },
+      { kind: "long", period: "weekly", state: "reset-passed", threshold: 98, percent: 99, resetAt: now - 1 },
     ]);
   });
 
@@ -95,7 +95,7 @@ describe("explicit bypasses of the local lock", () => {
   test("use-remaining admits at 100 instead of emulating thresholds of 100", () => {
     observe({ weeklyPercent: 100, weeklyResetAt: now + 48 * HOUR });
     const config = { codexUseRemainingQuotaAccountIds: ["__main__"] };
-    expect(resolveMainAccountHardLockThresholds(config)).toEqual({ short: 80, long: 90 });
+    expect(resolveMainAccountHardLockThresholds(config)).toEqual({ short: 98, long: 98 });
     const status = getMainAccountHardLockStatus(config, now);
     expect(status.state).toBe("ready");
     expect(status.windows[0]).toMatchObject({ state: "unlocked", unlockedBy: "use-remaining", percent: 100 });

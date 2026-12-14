@@ -574,7 +574,7 @@ accepting turns until the window resets. The lock can reduce ocx's own traffic b
 Reserve: while the block is in force, Reserve on that main account cannot activate. To let the main
 account run to exhaustion and hand over to Reserve, turn the switch off.
 
-The **5h and weekly windows each block independently**, at 80% and 90% by default, respectively; monthly-only
+The **5h and weekly windows each block independently**, at 98% by default; monthly-only
 accounts use the monthly window. `codexMainAccountHardLockThresholds` accepts `short` and `long`
 integers from 80 through 100, with `short <= long`. The main card's threshold editor, settings API,
 and `ocx system settings --main-account-hard-lock-short 95 --main-account-hard-lock-long 98`
@@ -649,7 +649,7 @@ its primary window explicitly lasts **at least 24 hours** and reports valid usag
 explicitly `null` and a measured secondary supplies the weekly usage. In either case, secondary/tertiary
 windows must be explicitly `null` or explicitly last at least 24 hours and report valid usage. This follows the parser's short/long boundary, so a
 one-day window qualifies as well as weekly/monthly windows. The current window still uses the same
-configured long-window threshold (90% by default). This relies on the single reported snapshot; repeated observations are not required.
+configured long-window threshold (98% by default). This relies on the single reported snapshot; repeated observations are not required.
 Any omitted window field, an unknown duration, or partial response headers cannot clear a previous block.
 All-null responses carrying only credits and supplementary monthly-only readings also cannot establish recovery.
 The proxy checks the stored credential again before applying a delayed response. An unreadable file
@@ -1566,18 +1566,19 @@ ocx models order set --models '<complete-public-id-permutation>' --json
 ocx models order status --json
 ```
 
-Manual ordering uses the public IDs in `pickerAvailable`, every visible native and routed candidate
-exactly once. Featured models can move to any position.
+Manual ordering uses the public IDs in `pickerAvailable`, every routed candidate
+exactly once, with current featured models in their exact required leading order.
 Blank, duplicate, missing, unknown and ambiguous entries refuse. The CLI re-reads
 settings and model identities immediately before the manual PUT; changed state
 returns conflict. This is an observational check, not CAS, so read back afterward.
 It never silently drops native identities or modifies featured selection.
 
 Alternatively select `--mode alphabetical`, `--mode provider`, or `--mode most-used`.
-These presets include native and featured models. Most-used reads all-time,
+These presets do not prepend the manual featured prefix. Most-used reads all-time,
 all-surface usage, retains unranked candidates, and refuses incomplete history.
-Native-inclusive orders can be edited directly. To clear saved ordering, use
-`ocx models order reset --json` or `ocx models order set --mode default --json`.
+Both manual and non-default modes refuse saved orders containing bare native IDs.
+If clearing that saved order is intended, use `ocx models order reset --json` or
+`ocx models order set --mode default --json` first. Do not auto-reset on refusal.
 
 Live custom and order writes include `catalogRefresh`. Only committed,
 nondegraded refresh exits 0; skipped, failed or degraded refresh returns the saved

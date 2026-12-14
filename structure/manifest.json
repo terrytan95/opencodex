@@ -1692,7 +1692,6 @@
         "src/update/guarded-tray-ops.ts",
         "src/update/job-pinned-start.ts",
         "src/update/job-supervised-restart.ts",
-        "src/update/source-dashboard-update.ts",
         "src/update/job.ts"
       ]
     },
@@ -1897,33 +1896,6 @@
         "src/server/management/consent-session.ts",
         "src/server/background-lifecycle.ts",
         "services/telemetry-collector/"
-      ]
-    },
-    {
-      "path": "context-inspector.md",
-      "tier": 5,
-      "title": "Context Inspector",
-      "scope": "Opt-in bounded request composition and in-memory context diagnostics.",
-      "documents": [
-        "src/usage/context-inspector.ts",
-        "src/usage/context-inspector-types.ts",
-        "src/server/request-log.ts",
-        "src/server/management/logs-usage-routes.ts",
-        "gui/src/pages/usage-context.tsx"
-      ]
-    },
-    {
-      "path": "routing-rules.md",
-      "tier": 2,
-      "title": "Routing Rules",
-      "scope": "Optional project, client and zoned time conditions within existing routing profiles.",
-      "documents": [
-        "src/routing/rules.ts",
-        "src/routing/profile.ts",
-        "src/routing/evaluator.ts",
-        "src/routing/request-evidence.ts",
-        "src/server/management/routing-profile-routes.ts",
-        "gui/src/components/RoutingRulesEditor.tsx"
       ]
     }
   ],

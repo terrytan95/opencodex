@@ -306,7 +306,7 @@ describe("LanguageProvider async race and error handling", () => {
     expect(win.document.documentElement.lang).toBe("de");
   });
 
-  test("keeps the displayed language when a later dynamic import fails", async () => {
+  test("falls back cleanly to English when dynamic import fails without crashing", async () => {
     let shouldFail = true;
     setLocaleLoaderOverrideForTest(async locale => {
       if (shouldFail) throw new Error("chunk 503");
@@ -314,6 +314,7 @@ describe("LanguageProvider async race and error handling", () => {
     });
 
     const host = await mountHarness();
+    // First load French successfully so we verify a subsequent failed switch falls back to English, not stale French.
     shouldFail = false;
     await act(async () => {
       switchLocale("fr");
@@ -327,10 +328,10 @@ describe("LanguageProvider async race and error handling", () => {
       switchLocale("ja");
       await Promise.resolve();
     });
-    expect(host.querySelector("[data-locale]")?.textContent).toBe("fr");
-    expect(host.querySelector("[data-label]")?.textContent).toBe(DICTS.fr["nav.providers"]);
-    expect(host.querySelector("[data-lab]")?.textContent).toBe(DICTS.fr["lab.title"]);
-    expect(win.document.documentElement.lang).toBe("fr");
+    expect(host.querySelector("[data-locale]")?.textContent).toBe("en");
+    expect(host.querySelector("[data-label]")?.textContent).toBe(DICTS.en["nav.providers"]);
+    expect(host.querySelector("[data-lab]")?.textContent).toBe(DICTS.en["lab.title"]);
+    expect(win.document.documentElement.lang).toBe("en");
   });
 
   test("re-selecting the same locale after a failed load retries and applies the recovered catalog", async () => {

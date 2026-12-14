@@ -5,17 +5,6 @@ when the post-update service refresh does not (#7043). The lease rules and the r
 [Background Service And Sidecars](service-and-sidecars.md); this page owns only what happens after
 that refresh fails or leaves a non-viable manager.
 
-## Source checkout
-
-A macOS source checkout can opt in to dashboard updates with local Git configuration.
-`src/update/source-dashboard-update.ts` requires the running proxy to be the matching launchd service. The worker
-fetches the selected release tag
-from the OpenCodex upstream and merges it with the local branch in a temporary clone. It builds
-dependencies and dashboard assets there before publishing. The worker rechecks the branch, HEAD,
-working tree and service ownership before replacement. It restores the original assets if the
-fast-forward fails. When the user requests restart, launchd restarts its existing job and the worker
-checks the serving version. The source worker neither registers nor starts a second proxy.
-
 ## Manager first
 
 For matching service homes, both `ocx update` lanes, the npm launcher in `bin/ocx.mjs` and the Bun updater in

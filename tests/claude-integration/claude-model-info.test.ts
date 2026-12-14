@@ -289,7 +289,7 @@ describe("anthropic-flavor ModelInfo discovery entries (devlog 130 B4b)", () => 
 
 
 describe("saved picker order changes groups after identity selection", () => {
-  test.each(["readable", "desktop3p"] as const)("%s reorders featured groups while preserving native prefix, metadata and siblings", idStyle => {
+  test.each(["readable", "desktop3p"] as const)("%s keeps native and featured groups, metadata and siblings", idStyle => {
     const models = [
       { provider: "p", id: "featured", contextWindow: 1_000_000, reasoningEfforts: ["high"] },
       { provider: "p", id: "a", contextWindow: 1_000_000, reasoningEfforts: ["high"] },

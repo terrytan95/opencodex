@@ -1,9 +1,9 @@
 # OpenAI Account Identity And Pool Operations
 
-How OpenAI accounts are migrated, identified, and rotated under the
-[OpenAI provider account modes](openai-tiers.md): identity, concurrency, ordering,
-quota observations, and account-bound thread/file retention. Stored `quota-pace`
-settings fall back to `quota`; management writes reject the removed strategy.
+How OpenAI accounts are migrated, identified, and rotated once the account modes in
+[OpenAI provider account modes](openai-tiers.md) are configured: wire identity, store concurrency,
+pool plan exclusions and ordering, quota observations, and account-bound thread and file
+retention.
 
 ## Migration and restore
 
@@ -548,7 +548,7 @@ permission is removed. Selected-main and caller-owned Direct materialization use
 the live preference when persistence fails; GET never saves. Coverage is in
 `tests/codex-integration/codex-use-remaining-quota.test.ts` and the existing main-auth suite.
 
-The main-account admission policy defaults to 80% for the short window and 90% for the long window;
+The main-account admission policy defaults to 98% for both short and long windows;
 `codexMainAccountHardLockThresholds` permits ordered integer thresholds from 80 through 100.
 Each window blocks independently. Its own passed known reset releases it and requests a fresh usage read; a missing reset keeps a measured block until fresh evidence. Use-remaining and authorized spendable credits bypass the lock. `src/codex/main-account-hard-lock-override.ts` keeps per-window unlocks in process memory; they end at the window reset, main identity change, changed reset, restart, or at most one window length when the reset is unknown.
 Only resets whose normalized milliseconds fit JavaScript Date's supported range become hard-lock deadlines. An out-of-range reset remains unknown without removing the blocking percentage. Refusal messages display malformed deadlines as unknown.

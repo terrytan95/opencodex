@@ -3,7 +3,6 @@ import { Window } from "happy-dom";
 import { promptForAdminToken } from "../src/admin-token-dialog";
 import { loadLocaleCatalog } from "../src/i18n/loader";
 import { setActiveLocale } from "../src/i18n/shared";
-import { loadLocaleCatalog } from "../src/i18n/loader";
 
 const globals = ["document", "window", "navigator", "localStorage", "HTMLElement"] as const;
 let previousGlobals: Record<(typeof globals)[number], unknown>;
@@ -112,7 +111,6 @@ test("keeps the dialog open for whitespace and rejected tokens until one is acce
 });
 
 test("uses the active UI locale instead of re-detecting browser storage", async () => {
-  await loadLocaleCatalog("ko");
   localStorage.setItem("ocx-lang", "en");
   setActiveLocale("ko");
   await loadLocaleCatalog("ko");

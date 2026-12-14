@@ -59,7 +59,7 @@ timeout instead: nothing was sent, so resends and combo hops stay available when
 A transport that cannot report it is still treated as sent.
 
 A locked main credential closes request admission; it does not reserve the
-account's remaining quota. Each window releases at its own known reset and requests a fresh usage read; a missing reset keeps an observed block until fresh evidence. The thresholds (short defaults to 80% and long to 90%) are visible in the
+account's remaining quota. Each window releases at its own known reset and requests a fresh usage read; a missing reset keeps an observed block until fresh evidence. The thresholds (both default to 98%) are visible in the
 status payload and configurable through `codexMainAccountHardLockThresholds`.
 
 A hard-lock refusal is reported as `usage_limit_reached`, so Codex ends the turn

@@ -1,6 +1,4 @@
 {
-  "routing-context-rules.test.ts": "routing",
-  "usage-context-inspector.test.ts": "usage",
   "jev-session-pin.test.ts": "routing",
   "server-jev-session-pin-refresh.test.ts": "server",
   "server-jev-session-pin-snapshot.test.ts": "server",

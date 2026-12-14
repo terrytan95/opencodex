@@ -17,7 +17,6 @@ export type Page =
   | "storage"
   | "remote"
   | "remote-workspace"
-  | "antigravity"
   | "codex-set"
   | "integrations"
   | "claude";
@@ -38,7 +37,6 @@ export const VALID_PAGES = new Set<Page>([
   "remote",
   "remote-workspace",
   "codex-set",
-  "antigravity",
   "integrations",
   "claude",
 ]);
@@ -182,7 +180,7 @@ export function hashBelongsToPage(rawHash: string, page: Page): boolean {
     || (page === "claude" && ["claude/code", "claude/desktop"].includes(rawHash))
     || (page === "logs" && rawHash === "logs/debug")
     || (page === "startup" && rawHash === "startup/desktop")
-    || (page === "usage" && (rawHash === "usage/companion" || rawHash === "usage/context"))
+    || (page === "usage" && rawHash === "usage/companion")
     || (page === "codex-set" && (rawHash === "codex-set/prompt" || rawHash === "codex-set/desktop" || rawHash === "codex-set/cli"))
     || (page === "models" && (
       (MODELS_TAB_HASHES as readonly string[]).includes(rawHash)

@@ -1,5 +1,3 @@
-import { inspectContext } from "../usage/context-inspector";
-import { hasRoutingRules } from "../routing/rules";
 import { projectLocalModelRefusalLog } from "./request-log-failure-detail";
 import { carryWorkflowRefusal } from "./workflow-refusal";
 import { clientFacingModelLabel, clientFacingModelText, type ClientFacingModelLabel } from "../lib/error-destination";
@@ -277,7 +275,6 @@ async function handleChatCompletionsWithBudget(
     );
   }
 
-  logCtx.contextDraft ??= inspectContext(chatBody, req.headers, logCtx.apiKeyId);
   const requestedModel = chatBody.model as string;
   const { fastRow, effortRow } = parseSyntheticRowId(requestedModel, config);
   const droidDefaultEffort = effortRow
@@ -308,7 +305,7 @@ async function handleChatCompletionsWithBudget(
   // Why the native Chat lane was not taken; stays `unknown-model` when routing threw.
   let nativeDecline: ProtocolReasonCode | undefined = "unknown-model";
   try {
-    const route = routeModel(config, chatBody.model as string, evidenceFromBody(chatBody, req.headers, hasRoutingRules(config)));
+    const route = routeModel(config, chatBody.model as string, evidenceFromBody(chatBody));
     // Preserve the routed destination for Go recognition, then settle the wire before
     // deriving protocol-scoped affinity. Recognition must not inspect the flipped adapter.
     const routedProvider = route.provider;
