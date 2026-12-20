@@ -11,22 +11,35 @@ Set `statelessResponses` to `true`, `supportsResponsesOutputEncryptedContent` an
 `codexToolMode: "shell"` for the regular shell tools. If the full Codex skills catalog delays
 generation, `compactCodexSkillCatalog: true` keeps the skill names and paths.
 
-[Gateway v1.14.1](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.14.1) accepts
+[Gateway v1.18.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.18.0) accepts
 Responses replay with assistant phases, reasoning items and text or image tool outputs. Its
 default 24-image request limit counts replayed images. An image-count refusal on the streaming
 Responses route surfaces to Codex as a terminal `context_length_exceeded` event.
-The gateway advertises a 512,000-token window for Gemini Neon and Hydrogen. If an older
-Neon entry still shows 128,000 tokens, refresh it with
-`ocx models set gemini-app2api/gemini-neon --context-window 512000` using your provider name.
-Gemini 4 Carbon is available to eligible Google AI Pro and Ultra accounts as of v1.13.2.
-With v1.14.1, Responses callers can set `native_search: true` with `thinking_level` 0, 1, or 2
-on Neon and Hydrogen. Search accepts static PNG, JPEG, or WebP images in user messages. Send
-these requests without caller tools. The separate `native_youtube` option requires a gateway
-operator opt-in. Neon YouTube requests still require thinking level 2.
+The gateway advertises a 256,000-token window for Gemini Neon, Carbon, and Helium. If an older
+Neon entry has a different context window, refresh it with
+`ocx models set gemini-app2api/gemini-neon --context-window 256000` using your provider name.
+Gemini 4 Helium is the canonical FAST model. `gemini-hydrogen` remains a compatibility alias.
+`gemini-helium` uses thinking level 2 and a 256,000-token advisory context window. It is
+excluded from confirmed Free accounts. `gemini-helium-low` is the Free-tier FAST model with
+thinking level 1, a 128,000-token advisory context window, and no reasoning output.
+Caller thinking hints are ignored for Helium Low.
+
+Run these commands to add both models to an existing local provider.
+
+```bash
+ocx models add gemini-app2api gemini-helium --display-name "Gemini 4 Helium" --context-window 256000 --modalities text,image --live
+ocx models add gemini-app2api gemini-helium-low --display-name "Gemini 4 Helium Low" --context-window 128000 --modalities text,image --reasoning-efforts "" --live
+```
+
+With v1.18.0, explicit-model turns require Gemini History to be enabled upstream because they are
+saved in Gemini History. Native search with named Neon, Helium, or Hydrogen models runs through
+Auto and returns the grounded answer. Search accepts static PNG, JPEG, or WebP images in user
+messages. Send these requests without caller tools. The separate `native_youtube` option requires
+a gateway operator opt-in.
 
 For a self-hosted gateway that needs to keep separate text parts in a Codex tool result on separate
 lines, this repository tracks `patches/gemini-app2api/responses-tool-output-newlines.patch`.
-It applies to [Gemini App2API v1.15.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.15.0). Before switching to a new gateway checkout, run from the
+It applies to [Gemini App2API v1.18.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.18.0). Before switching to a new gateway checkout, run from the
 OpenCodex repository root with `gateway_checkout` set to the new checkout's path:
 
 ```bash

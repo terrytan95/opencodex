@@ -172,6 +172,17 @@ describe("a declared hosted-tool denial reaches the serialized request", () => {
     expect(body.tools ?? []).toEqual([]);
   });
 
+  for (const model of ["gemini-helium", "gemini-helium-low"]) {
+    test(`Gemini App2API preserves the ${model} model ID`, () => {
+      const body = build({ model, input: "Reply exactly with OK." }, gateway({
+        baseUrl: "http://127.0.0.1:18989/v1",
+        models: [model],
+      }));
+
+      expect(body.model).toBe(model);
+    });
+  }
+
   test("only an opted-in route compacts the generated skills directory", () => {
     const directory = [
       "<skills_instructions>",
