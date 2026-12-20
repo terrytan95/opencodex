@@ -11,26 +11,38 @@ cliente emitida por la pasarela. Para Codex, establece `statelessResponses` en `
 para las herramientas de shell habituales. Si el catálogo completo de habilidades de Codex retrasa
 la generación, `compactCodexSkillCatalog: true` conserva los nombres y las rutas de las habilidades.
 
-La [pasarela v1.14.1](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.14.1) admite el reenvío
+La [pasarela v1.18.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.18.0) admite el reenvío
 del historial de Responses con fases del asistente, elementos de razonamiento y resultados de
 herramientas en texto o imágenes. El límite predeterminado de 24 imágenes por solicitud cuenta las
 imágenes reenviadas. Si se supera el límite en la ruta de Responses en streaming, Codex recibe un
 evento final `context_length_exceeded`.
-La pasarela anuncia una ventana de 512.000 tokens para Gemini Neon y Hydrogen. Si una entrada
-antigua de Neon todavía muestra 128.000 tokens, actualízala con
-`ocx models set gemini-app2api/gemini-neon --context-window 512000` y usa el nombre de tu proveedor.
-Gemini 4 Carbon está disponible para cuentas de Google AI Pro y Ultra que cumplan los requisitos
-desde la versión v1.13.2.
-Con v1.14.1, los clientes de Responses pueden usar `native_search: true` con `thinking_level` 0,
-1 o 2 en Neon e Hydrogen. La búsqueda admite imágenes estáticas PNG, JPEG o WebP en los mensajes
-del usuario. Envía estas solicitudes sin herramientas de cliente. La opción independiente
-`native_youtube` debe activarla quien opera la pasarela. Las solicitudes de YouTube en Neon siguen
-requiriendo el nivel de razonamiento 2.
+La pasarela anuncia una ventana de 256.000 tokens para Gemini Neon, Carbon y Helium. Si una entrada
+antigua de Neon tiene una ventana de contexto distinta, actualízala con
+`ocx models set gemini-app2api/gemini-neon --context-window 256000` y usa el nombre de tu proveedor.
+Gemini 4 Helium es el modelo FAST canónico y Hydrogen se conserva como alias de compatibilidad.
+`gemini-helium` usa el nivel de razonamiento 2 y una ventana de contexto orientativa de 256.000
+tokens. No se enruta en cuentas Free confirmadas. `gemini-helium-low` es el modelo FAST para el nivel
+Free, con razonamiento fijado en 1, una ventana orientativa de 128.000 tokens y sin salida de
+razonamiento. Las sugerencias de razonamiento del cliente se ignoran en Helium Low.
+
+Ejecuta estos comandos para añadir ambos modelos a un proveedor local existente.
+
+```bash
+ocx models add gemini-app2api gemini-helium --display-name "Gemini 4 Helium" --context-window 256000 --modalities text,image --live
+ocx models add gemini-app2api gemini-helium-low --display-name "Gemini 4 Helium Low" --context-window 128000 --modalities text,image --reasoning-efforts "" --live
+```
+
+Con v1.18.0, los turnos de modelos explícitos requieren que Gemini History esté activado porque
+se guardan en el historial de Gemini. La búsqueda nativa con modelos Neon, Helium o Hydrogen
+nombrados se ejecuta mediante Auto y devuelve la respuesta fundamentada. La búsqueda admite
+imágenes estáticas PNG, JPEG o WebP en los mensajes del usuario. Envía estas solicitudes sin
+herramientas de cliente. La opción independiente `native_youtube` debe activarla quien opera la
+pasarela.
 
 Si tu pasarela necesita conservar en líneas separadas las partes de texto de un resultado de
 herramienta de Codex, este repositorio incluye
 `patches/gemini-app2api/responses-tool-output-newlines.patch`. El parche se aplica a Gemini App2API
-v1.14.1. Antes de cambiar de copia de trabajo de la pasarela, ejecuta lo siguiente desde la raíz
+v1.18.0. Antes de cambiar de copia de trabajo de la pasarela, ejecuta lo siguiente desde la raíz
 del repositorio de OpenCodex y asigna a `gateway_checkout` la ruta de la nueva copia de trabajo.
 
 ```bash
