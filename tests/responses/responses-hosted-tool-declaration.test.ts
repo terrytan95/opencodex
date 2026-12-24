@@ -172,14 +172,15 @@ describe("a declared hosted-tool denial reaches the serialized request", () => {
     expect(body.tools ?? []).toEqual([]);
   });
 
-  for (const model of ["gemini-helium", "gemini-helium-low"]) {
-    test(`Gemini App2API preserves the ${model} model ID`, () => {
+  for (const model of ["gemini-helium", "gemini-neon", "gemini-helium-low"]) {
+    test(`Gemini App2API preserves the ${model} model ID for ordinary chat`, () => {
       const body = build({ model, input: "Reply exactly with OK." }, gateway({
         baseUrl: "http://127.0.0.1:18989/v1",
         models: [model],
       }));
 
       expect(body.model).toBe(model);
+      expect(body).not.toHaveProperty("native_search");
     });
   }
 
