@@ -11,6 +11,10 @@ cliente emitida por la pasarela. Para Codex, establece `statelessResponses` en `
 para las herramientas de shell habituales. Si el catálogo completo de habilidades de Codex retrasa
 la generación, `compactCodexSkillCatalog: true` conserva los nombres y las rutas de las habilidades.
 
+La [pasarela v1.24.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.24.0) permite restringir
+las cuentas disponibles para cada clave de cliente. Las claves existentes siguen usando las cuentas
+permitidas por la pasarela salvo que las restrinjas en el panel de administración.
+
 La [pasarela v1.20.1](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.20.1) admite el reenvío
 del historial de Responses con fases del asistente, elementos de razonamiento y resultados de
 herramientas en texto o imágenes. El límite predeterminado de 24 imágenes por solicitud cuenta las
@@ -43,7 +47,7 @@ pasarela.
 Si tu pasarela necesita conservar en líneas separadas las partes de texto de un resultado de
 herramienta de Codex, este repositorio incluye
 `patches/gemini-app2api/responses-tool-output-newlines.patch`. El parche se aplica a Gemini App2API
-v1.20.1. Antes de cambiar de copia de trabajo de la pasarela, ejecuta lo siguiente desde la raíz
+v1.24.0. Antes de cambiar de copia de trabajo de la pasarela, ejecuta lo siguiente desde la raíz
 del repositorio de OpenCodex y asigna a `gateway_checkout` la ruta de la nueva copia de trabajo.
 
 ```bash

@@ -11,6 +11,10 @@ Set `statelessResponses` to `true`, `supportsResponsesOutputEncryptedContent` an
 `codexToolMode: "shell"` for the regular shell tools. If the full Codex skills catalog delays
 generation, `compactCodexSkillCatalog: true` keeps the skill names and paths.
 
+[Gateway v1.24.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.24.0) supports optional
+account restrictions per client key. Existing keys still use the accounts allowed by the gateway
+unless you restrict them in the admin panel.
+
 [Gateway v1.20.1](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.20.1) accepts
 Responses replay with assistant phases, reasoning items and text or image tool outputs. Its
 default 24-image request limit counts replayed images. An image-count refusal on the streaming
@@ -39,7 +43,7 @@ a gateway operator opt-in.
 
 For a self-hosted gateway that needs to keep separate text parts in a Codex tool result on separate
 lines, this repository tracks `patches/gemini-app2api/responses-tool-output-newlines.patch`.
-It applies to [Gemini App2API v1.20.1](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.20.1). Before switching to a new gateway checkout, run from the
+It applies to [Gemini App2API v1.24.0](https://github.com/ShawTim/gemini-app2api/releases/tag/v1.24.0). Before switching to a new gateway checkout, run from the
 OpenCodex repository root with `gateway_checkout` set to the new checkout's path:
 
 ```bash

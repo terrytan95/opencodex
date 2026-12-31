@@ -1,8 +1,8 @@
 diff --git a/src/openai-contract.mjs b/src/openai-contract.mjs
-index 39e935b..2d8f521 100644
+index a306832..9c96d49 100644
 --- a/src/openai-contract.mjs
 +++ b/src/openai-contract.mjs
-@@ -424,3 +424,4 @@ function content(value, { assistant = false, responses = false, user = false, to
+@@ -447,3 +447,4 @@ function content(value, { assistant = false, responses = false, user = false, to
    });
 -  return parts.some(part => part.type === 'image_url' || part.type === 'input_audio' || part.type === 'video_url' || part.type === 'file') ? parts : parts.map(part => part.text).join('');
 +  // Keep separate Codex tool-result records on separate lines.
