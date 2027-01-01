@@ -342,7 +342,7 @@ olmayan bir makineden oturum açmak bundan etkilenmez.
 
 ## 3. API anahtarı kataloğu
 
-opencodex 115 yerleşik önayar ile birlikte gelir: 93 anahtar tabanlı, 18
+opencodex 116 yerleşik önayar ile birlikte gelir: 94 anahtar tabanlı, 18
 OAuth, üç yerel ve bir varsayılan ChatGPT iletme önayarı. Kontrol panelinin
 **Sağlayıcı ekle** seçicisi bir anahtar sağlayıcısının kontrol panelini açar,
 anahtarı doğrular ve saklar; doğrulama sağlayıcıya özgüdür. Dikkate değer
@@ -374,6 +374,7 @@ yalnızca Cline IDE/CLI içinde mevcuttur; `minimax/minimax-m2.5` belgelenmiş A
 | --- | --- |
 | **OpenAI (API anahtarı)** | `https://api.openai.com/v1` |
 | **Anthropic (API anahtarı)** | `https://api.anthropic.com` |
+| Adaption | `https://api.prod.adaptionlabs.ai/api/v1` |
 | **OpenRouter** | `https://openrouter.ai/api/v1` |
 | **Cline** | `https://api.cline.bot/api/v1` |
 | **ClinePass** | `https://api.cline.bot/api/v1` |

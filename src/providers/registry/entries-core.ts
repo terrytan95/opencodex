@@ -1513,4 +1513,42 @@ export const PROVIDER_REGISTRY_CORE: readonly ProviderRegistryEntry[] = [
     },
     note: "Serverless Inference subscription API. Live discovery exposes only kimi-k2-instruct because Vultr documents it as the sole tool-calling model.",
   },
+  {
+    id: "adaption",
+    label: "Adaption",
+    adapter: "openai-chat",
+    baseUrl: "https://api.prod.adaptionlabs.ai/api/v1",
+    authKind: "key",
+    dashboardUrl: "https://adaptionlabs.ai/app/settings?tab=api_keys",
+    preserveCustomDestination: true,
+    defaultModel: "qwen3.5-397b",
+    liveModels: true,
+    // The unfiltered catalog also lists Responses harnesses and stacks.
+    modelDiscovery: { path: "models", query: { type: "hosted" }, maxResponseBytes: 256 * 1024, maxModels: 256 },
+    parallelToolCalls: true,
+    // Deployment limits differ from upstream model cards. Only discover models granted to the key.
+    // https://docs.adaptionlabs.ai/inference-stacks/models/
+    modelContextWindows: {
+      "gemma-4-31b-it": 256_000,
+      "glm-5.2": 786_432,
+      "qwen3.5-397b": 131_072,
+      "gemma-4-26b-a4b-it": 256_000,
+      "qwen4-35b-a3b": 1_048_576,
+      "deepseek-v4.1-flash-1017": 1_048_576,
+      "glm-5.3-flash": 1_048_576,
+      "nemotron-SEA-LION-v4.8-120b-a12b": 262_144,
+      "qwen-SEA-LION-v5-397b-a17b-plus": 262_144,
+    },
+    modelInputModalities: {
+      "gemma-4-31b-it": ["text", "image"],
+      "glm-5.2": ["text"],
+      "qwen3.5-397b": ["text", "image"],
+      "gemma-4-26b-a4b-it": ["text", "image"],
+      "qwen4-35b-a3b": ["text", "image"],
+      "deepseek-v4.1-flash-1017": ["text", "image"],
+      "glm-5.3-flash": ["text", "image"],
+      "nemotron-SEA-LION-v4.8-120b-a12b": ["text"],
+      "qwen-SEA-LION-v5-397b-a17b-plus": ["text", "image"],
+    },
+  },
 ];

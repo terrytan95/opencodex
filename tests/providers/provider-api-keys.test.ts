@@ -4,6 +4,12 @@ import { mkdtempSync, readFileSync} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadConfig, saveConfig } from "../../src/config";
+import { createOpenAIChatAdapter } from "../../src/adapters/openai-chat";
+import { gatherRoutedModels } from "../../src/codex/catalog";
+import { clearModelCache } from "../../src/codex/model-cache";
+import { deriveProviderPresets, providerConfigSeed } from "../../src/providers/derive";
+import { getProviderRegistryEntry } from "../../src/providers/registry";
+import { routeModel } from "../../src/router";
 import { startServer } from "../../src/server";
 import type { OcxConfig } from "../../src/types";
 import { installIsolatedCodexHome, type IsolatedCodexHome } from "../helpers/isolated-codex-home";
@@ -48,6 +54,63 @@ afterEach(() => {
 });
 
 describe("provider API key pool", () => {
+  test("Adaption uses the selected key for hosted model discovery and chat", async () => {
+    const name = "adaption";
+    const baseUrl = "https://api.prod.adaptionlabs.ai/api/v1";
+    expect(deriveProviderPresets().find(p => p.id === name)).toMatchObject({
+      label: "Adaption", auth: "key", adapter: "openai-chat", baseUrl,
+    });
+    const first = "synthetic-adaption-first";
+    const second = "synthetic-adaption-second";
+    const provider = providerConfigSeed(getProviderRegistryEntry(name)!);
+    expect(provider.liveModels).toBe(true);
+    saveConfig({ ...baseConfig(), defaultProvider: name, providers: { adaption: { ...provider, apiKey: first } } });
+    const server = startServer(0);
+    try {
+      const keys = new URL("/api/providers/keys", server.url);
+      const add = await fetch(keys, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, key: second }),
+      });
+      expect(add.status).toBe(201);
+      const list = await fetch(`${keys}?name=adaption`).then(r => r.json()) as { keys: { id: string; active: boolean }[] };
+      expect(list.keys).toHaveLength(2);
+      for (const key of [first, second]) expect(JSON.stringify(list)).not.toContain(key);
+      const config = loadConfig();
+      config.providers.adaption!.fetch = (async (input, init) => {
+        expect(String(input)).toBe(`${baseUrl}/models?type=hosted`);
+        expect(new Headers(init?.headers).get("authorization")).toBe(`Bearer ${second}`);
+        return Response.json({ object: "list", data: [{ id: "glm-5.2", object: "model" }] });
+      }) as typeof globalThis.fetch;
+      const models = (await gatherRoutedModels({ ...config, visionSidecar: { enabled: false } }))
+        .filter(row => row.provider === name);
+      expect(models.map(row => row.id)).toEqual(["glm-5.2"]);
+      expect(models[0]).toMatchObject({ contextWindow: 786_432, inputModalities: ["text"] });
+      const select = await fetch(`${keys}/active`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, id: list.keys.find(k => !k.active)!.id }),
+      });
+      expect(select.status).toBe(200);
+      const route = routeModel(loadConfig(), "adaption/qwen3.5-397b");
+      const request = createOpenAIChatAdapter(route.provider).buildRequest({
+        modelId: route.modelId, stream: true, options: {},
+        context: {
+          messages: [{ role: "user", content: "ping", timestamp: 0 }],
+          tools: [{ name: "ping", description: "Return pong", parameters: { type: "object", properties: {} } }],
+        },
+      });
+      expect(request.url).toBe(`${baseUrl}/chat/completions`);
+      expect(request.headers.Authorization).toBe(`Bearer ${first}`);
+      expect(JSON.parse(String(request.body))).toMatchObject({
+        model: "qwen3.5-397b", stream: true, parallel_tool_calls: true,
+        tools: [{ type: "function", function: { name: "ping" } }],
+      });
+    } finally {
+      clearModelCache(name);
+      await server.stop(true);
+    }
+  });
+
   test("cheap legacy projection never mutates even frozen config or writes config", () => {
     const config = baseConfig();
     const disk = readFileSync(join(testDir, "config.json"), "utf8");

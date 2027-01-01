@@ -222,9 +222,15 @@ API Key 提供商，也不负责让 WorkBuddy 桌面客户端使用 OpenCodex �
 
 ## 3. API 密钥目录
 
-opencodex 内置 115 个预设：93 个密钥预设、18 个 OAuth 预设、3 个本地预设，以及 1 个默认的
+opencodex 内置 116 个预设：94 个密钥预设、18 个 OAuth 预设、3 个本地预设，以及 1 个默认的
 ChatGPT 转发预设。仪表盘的 **Add provider** 选择器会打开密钥提供商的控制台，验证并保存密钥。
 验证因提供商而异。主要条目包括：
+
+**Adaption** 使用 [Chat Completions](https://docs.adaptionlabs.ai/api/resources/chat/subresources/completions/methods/create)。
+在「添加提供方」中选择 Adaption，填入从 [Adaption 设置页](https://adaptionlabs.ai/app/settings?tab=api_keys)创建的密钥。
+打开「Adaption → API 密钥 → 添加 API 密钥」可逐个添加更多密钥。新添加的密钥会自动启用，也可以在同一面板切换。
+如果各密钥权限不同，切换后请刷新模型列表。列表只显示当前密钥可访问的[托管模型](https://docs.adaptionlabs.ai/api/resources/models/methods/list)，
+例如 `adaption/qwen3.5-397b`，不包含 stack 和 harness。
 
 **ClinePass** 使用 Cline API 密钥连接[官方订阅目录](https://docs.cline.bot/getting-started/clinepass)和
 [Chat Completions 端点](https://docs.cline.bot/api/chat-completions)。运营主体是
@@ -243,6 +249,7 @@ Cline IDE/CLI 中提供，不能通过 API 使用；`minimax/minimax-m2.5` 是�
 | --- | --- |
 | **OpenAI (API key)** | `https://api.openai.com/v1` |
 | **Anthropic (API key)** | `https://api.anthropic.com` |
+| Adaption | `https://api.prod.adaptionlabs.ai/api/v1` |
 | **OpenRouter** | `https://openrouter.ai/api/v1` |
 | **Cline** | `https://api.cline.bot/api/v1` |
 | **ClinePass** | `https://api.cline.bot/api/v1` |
