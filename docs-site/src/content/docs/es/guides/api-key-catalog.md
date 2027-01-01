@@ -9,14 +9,7 @@ de cuentas y los proveedores locales siguen en esa página.
 
 Para rotar cuentas de suscripción, consulta [`reset-near-weighted`](/es/reference/configuration/providers/#reset-near-weighted) en los grupos OAuth de Codex y Anthropic. Los grupos de claves API usan sus propios [ajustes de selección de claves](/es/reference/configuration/providers/).
 
-opencodex incluye 116 preajustes integrados: 94 con clave, 18 OAuth, tres locales y uno predeterminado de reenvío a ChatGPT. El selector **Añadir proveedor** abre el formulario del proveedor con clave, valida la credencial cuando el proveedor permite comprobarla y la guarda; cada proveedor tiene su propia validación. Entre ellos:
-
-**Adaption** utiliza [Chat Completions](https://docs.adaptionlabs.ai/api/resources/chat/subresources/completions/methods/create).
-Elige **Añadir proveedor → Adaption** e introduce una clave de [Adaption](https://adaptionlabs.ai/app/settings?tab=api_keys).
-Para añadir más claves, abre **Adaption → Claves API → Agregar clave API**. La última clave añadida queda activa.
-Puedes cambiar de clave en el mismo panel. Si los permisos varían, actualiza la lista de modelos.
-El selector solo muestra los [modelos alojados](https://docs.adaptionlabs.ai/api/resources/models/methods/list)
-disponibles para la clave activa, como `adaption/qwen3.5-397b`. Se excluyen los stacks y los harnesses.
+opencodex incluye 115 preajustes integrados: 93 con clave, 18 OAuth, tres locales y uno predeterminado de reenvío a ChatGPT. El selector **Añadir proveedor** abre el formulario del proveedor con clave, valida la credencial cuando el proveedor permite comprobarla y la guarda; cada proveedor tiene su propia validación. Entre ellos:
 
 **[OpenDesign Go](https://go.open-design.ai/)** ofrece acceso a modelos por suscripción mediante una
 clave API del espacio de trabajo. Para utilizarlo:
@@ -50,7 +43,6 @@ No inicia sesión en una cuenta de OpenDesign ni muestra las ventanas de cuota d
 | **OpenAI (clave API)** | `https://api.openai.com/v1` |
 | **Anthropic (clave API)** | `https://api.anthropic.com` |
 | OpenDesign Go | `https://amr-link.open-design.ai/v1` |
-| Adaption | `https://api.prod.adaptionlabs.ai/api/v1` |
 | **OpenRouter** | `https://openrouter.ai/api/v1` |
 | **Cline** | `https://api.cline.bot/api/v1` |
 | **ClinePass** | `https://api.cline.bot/api/v1` |

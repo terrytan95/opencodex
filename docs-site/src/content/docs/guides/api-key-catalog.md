@@ -9,16 +9,9 @@ stay on that page.
 
 For subscription account rotation, see [`reset-near-weighted`](/reference/configuration/providers/#reset-near-weighted) for the Codex and Anthropic OAuth pools. API-key pools use their own [key selection settings](/reference/configuration/providers/).
 
-opencodex ships 116 built-in presets: 94 key-based, 18 OAuth, three local, and one default
+opencodex ships 115 built-in presets: 93 key-based, 18 OAuth, three local, and one default
 ChatGPT-forward preset. The dashboard's **Add provider** picker opens a key provider's dashboard,
 validates the key where the provider can check one, and stores it. Notable entries:
-
-**Adaption** uses [Chat Completions](https://docs.adaptionlabs.ai/api/resources/chat/subresources/completions/methods/create).
-Choose **Add provider → Adaption** and enter a key from [Adaption settings](https://adaptionlabs.ai/app/settings?tab=api_keys).
-For each additional key, open **Adaption → API Keys → Add API key**. Adding a key makes it active.
-Switch keys in the same panel and refresh the model list if their permissions differ.
-The picker lists [hosted models](https://docs.adaptionlabs.ai/api/resources/models/methods/list)
-available to the active key, such as `adaption/qwen3.5-397b`. It excludes stacks and harnesses.
 
 **[OpenDesign Go](https://go.open-design.ai/)** provides subscription model access through a workspace
 API key. To use it:
@@ -79,7 +72,6 @@ region-pinned EU routes, is at [opper.ai/models](https://opper.ai/models). Opper
 | **OpenAI (API key)** | `https://api.openai.com/v1` |
 | **Anthropic (API key)** | `https://api.anthropic.com` |
 | OpenDesign Go | `https://amr-link.open-design.ai/v1` |
-| Adaption | `https://api.prod.adaptionlabs.ai/api/v1` |
 | **OpenRouter** | `https://openrouter.ai/api/v1` |
 | **Cline** | `https://api.cline.bot/api/v1` |
 | **ClinePass** | `https://api.cline.bot/api/v1` |
